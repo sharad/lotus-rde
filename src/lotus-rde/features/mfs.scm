@@ -287,8 +287,8 @@
 
           (define (list-dm-devices)
             (let ((dir (opendir "/sys/block")))
-              (let loop ((entry (readdir dir)
-                          (result '())))
+              (let loop ((entry (readdir dir))
+                         (result '()))
                  (if (eof-object? entry)
                      (begin
                        (closedir dir)
@@ -296,7 +296,7 @@
                      (loop (readdir dir)
                            (if (string-prefix? "dm-" entry)
                                (cons entry result)
-                               result))))))
+                               result)))))
 
            (define (find-dm-device name)
              (let loop ((devices (list-dm-devices)))
@@ -376,7 +376,7 @@
                           (retry (- n 1)))))))
               targets)
 
-            #t)))))
+            #t))))))
 
 
 
