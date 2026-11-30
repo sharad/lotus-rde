@@ -296,7 +296,7 @@
                      (loop (readdir dir)
                            (if (string-prefix? "dm-" entry)
                                (cons entry result)
-                               result)))))
+                               result))))))
 
            (define (find-dm-device name)
              (let loop ((devices (list-dm-devices)))
@@ -376,7 +376,7 @@
                           (retry (- n 1)))))))
               targets)
 
-            #t))))))
+            #t)))))
 
 
 
