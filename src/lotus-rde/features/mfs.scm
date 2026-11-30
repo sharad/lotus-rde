@@ -315,7 +315,10 @@
 
            (define (ensure-mapper-symlink trg)
              (let* ((mapper-path (string-append "/dev/mapper/" trg))
-                    (dm (find-dm-device trg)))
+                    (dm (find-dm-device trg))
+                    (ls-bin (file-append coreutils "/bin/ls")))
+               (format #t "Ensuring symlink for ~a: mapper-path=~a, dm=~a~%" trg mapper-path dm)
+               (system* ls-bin "-l" (string-append "/dev/" dm))
                (when dm
                  (unless (file-exists? mapper-path)
                    (mkdir-p "/dev/mapper")
