@@ -327,57 +327,57 @@
              (let ((ls-bin (file-append coreutils "/bin/ls")))
                (format #t "Enabling ~a~%" targets)
 
-             (format #t "Listing /dev/mapper before activation:~%")
-             (system* ls-bin "-l" "/dev/mapper")
-             (format #t "Listing /dev/dm-2 before activation:~%")
-             (system* ls-bin "-l" "/dev/dm-2")
-             (format #t "Listing /dev/dm-11 before activation:~%")
-             (system* ls-bin "-l" "/dev/dm-11")
+               (format #t "Listing /dev/mapper before activation:~%")
+               (system* ls-bin "-l" "/dev/mapper")
+               (format #t "Listing /dev/dm-2 before activation:~%")
+               (system* ls-bin "-l" "/dev/dm-2")
+               (format #t "Listing /dev/dm-11 before activation:~%")
+               (system* ls-bin "-l" "/dev/dm-11")
 
-             ;; Activate VGs/LVs
-             (zero? (system* lvm-bin "vgchange" "-ay"))
-
-
-             (format #t "AFTER Listing /dev/mapper before activation:~%")
-             (system* ls-bin "-l" "/dev/mapper")
-             (format #t "AFTER Listing /dev/dm-2 before activation:~%")
-             (system* ls-bin "-l" "/dev/dm-2")
-             (format #t "AFTER Listing /dev/dm-11 before activation:~%")
-             (system* ls-bin "-l" "/dev/dm-11")
+               ;; Activate VGs/LVs
+               (zero? (system* lvm-bin "vgchange" "-ay"))
 
 
-             ;; Fallback: activate specific LVs
-             (for-each
-              (lambda (trg)
-                (zero? (system* lvm-bin
-                                "lvchange" "-aay" "-y"
-                                "--sysinit" "--ignoreskippedcluster"
-                                (string-join
-                                 (string-split trg #\-)
-                                 "/"))))
-              targets)
+               (format #t "AFTER Listing /dev/mapper before activation:~%")
+               (system* ls-bin "-l" "/dev/mapper")
+               (format #t "AFTER Listing /dev/dm-2 before activation:~%")
+               (system* ls-bin "-l" "/dev/dm-2")
+               (format #t "AFTER Listing /dev/dm-11 before activation:~%")
+               (system* ls-bin "-l" "/dev/dm-11")
 
 
-             (format #t "AFTER1 Listing /dev/mapper before activation:~%")
-             (system* ls-bin "-l" "/dev/mapper")
-             (format #t "AFTER1 Listing /dev/dm-2 before activation:~%")
-             (system* ls-bin "-l" "/dev/dm-2")
-             (format #t "AFTER1 Listing /dev/dm-11 before activation:~%")
-             (system* ls-bin "-l" "/dev/dm-11")
+               ;; Fallback: activate specific LVs
+               (for-each
+                (lambda (trg)
+                  (zero? (system* lvm-bin
+                                  "lvchange" "-aay" "-y"
+                                  "--sysinit" "--ignoreskippedcluster"
+                                  (string-join
+                                   (string-split trg #\-)
+                                   "/"))))
+                targets)
 
-             ;; Find devices and create mapper symlinks
-             (for-each
-              (lambda (trg)
-                (let retry ((n 5))
-                  (let ((dm (find-dm-device trg)))
-                    (if dm
-                        (ensure-mapper-symlink trg)
-                        (when (> n 0)
-                          (sleep 1)
-                          (retry (- n 1)))))))
-              targets)
 
-            #t))))))
+               (format #t "AFTER1 Listing /dev/mapper before activation:~%")
+               (system* ls-bin "-l" "/dev/mapper")
+               (format #t "AFTER1 Listing /dev/dm-2 before activation:~%")
+               (system* ls-bin "-l" "/dev/dm-2")
+               (format #t "AFTER1 Listing /dev/dm-11 before activation:~%")
+               (system* ls-bin "-l" "/dev/dm-11")
+
+               ;; Find devices and create mapper symlinks
+               (for-each
+                (lambda (trg)
+                  (let retry ((n 5))
+                    (let ((dm (find-dm-device trg)))
+                      (if dm
+                          (ensure-mapper-symlink trg)
+                          (when (> n 0)
+                            (sleep 1)
+                            (retry (- n 1)))))))
+                targets)
+
+               #t))))))
 
 
 
