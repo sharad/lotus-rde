@@ -20,34 +20,347 @@
             lotus-devfs-volumes))
 
 
+(define (open-lvm-device-full source targets)
+  (with-imported-modules
+      (source-module-closure '((gnu build file-systems)
+                               (srfi srfi-1)
+                               (ice-9 match)
+                               (ice-9 regex)
+                               (ice-9 rdelim)))
+    #~(let ((targets  '#$targets)
+            (lvm-bin  #$(file-append lvm2-static "/sbin/lvm")))
+
+        ;; -----------------------------
+        ;; Helpers
+        ;; -----------------------------
+
+        (define (ensure-dir path)
+          (unless (file-exists? path)
+            (mkdir-p path)))
+
+        (define (safe-symlink target link)
+          (unless (file-exists? link)
+            (symlink target link)))
+
+        ;; -----------------------------
+        ;; DM discovery via /sys
+        ;; -----------------------------
+
+        (define (list-dm-devices)
+          (filter (lambda (d) (string-prefix? "dm-" d))
+                  (scandir "/sys/block")))
+
+        (define (dm-name dm)
+          (let ((path (string-append "/sys/block/" dm "/dm/name")))
+            (and (file-exists? path)
+                 (call-with-input-file path get-line))))
+
+        (define (find-dm-device name)
+          (let loop ((devices (list-dm-devices)))
+            (match devices
+              (() #f)
+              ((d . rest)
+               (let ((n (dm-name d)))
+                 (if (and n (string=? n name))
+                     d
+                     (loop rest)))))))
+
+        ;; -----------------------------
+        ;; blkid helpers
+        ;; -----------------------------
+
+        (define (blkid-info dev)
+          (let* ((port (open-pipe* OPEN_READ "blkid" dev))
+                 (out (get-string-all port)))
+            (close-pipe port)
+            out))
+
+        (define (extract-field str field)
+          (let ((rx (make-regexp (string-append field "=\"([^\"]+)\""))))
+            (let ((m (regexp-exec rx str)))
+              (and m (match:substring m 1)))))
+
+        ;; -----------------------------
+        ;; Symlink creation
+        ;; -----------------------------
+
+        (define (create-mapper-symlink name)
+          (let ((mapper (string-append "/dev/mapper/" name)))
+            (let retry ((n 10))
+              (let ((dm (find-dm-device name)))
+                (cond
+                 (dm
+                  (begin
+                    (ensure-dir "/dev/mapper")
+                    (safe-symlink (string-append "../" dm) mapper)
+                    (format #t "mapper: ~a -> ~a~%" name dm)
+
+                    ;; also create /dev/vg/lv
+                    (let* ((parts (string-split name #\-))
+                           (vg (car parts))
+                           (lv (string-join (cdr parts) "-"))
+                           (vg-dir (string-append "/dev/" vg))
+                           (vg-path (string-append vg-dir "/" lv)))
+                      (ensure-dir vg-dir)
+                      (safe-symlink (string-append "../mapper/" name) vg-path)
+                      (format #t "vg: ~a/%a -> mapper~%" vg lv))
+
+                    ;; create UUID link
+                    (let* ((dev-path (string-append "/dev/" dm))
+                           (info (blkid-info dev-path))
+                           (uuid (extract-field info "UUID")))
+                      (when uuid
+                        (let ((dir "/dev/disk/by-uuid"))
+                          (ensure-dir dir)
+                          (safe-symlink (string-append "../../" dm)
+                                        (string-append dir "/" uuid))
+                          (format #t "uuid: ~a -> ~a~%" uuid dm))))
+
+                    #t))
+
+                 ((> n 0)
+                  (begin (sleep 1) (retry (- n 1))))
+
+                 (else
+                  (format #t "ERROR: no dm for ~a~%" name)
+                  #f))))))
+
+        ;; -----------------------------
+        ;; Activation logic
+        ;; -----------------------------
+
+        (define (activate-lvm)
+          (format #t "Activating LVM...\n")
+          (zero? (system* lvm-bin "vgchange" "-ay")))
+
+        (define (activate-target trg)
+          (let ((lv-path (string-join (string-split trg #\-) "/")))
+            (zero? (system* lvm-bin
+                            "lvchange"
+                            "-aay" "-y"
+                            "--sysinit"
+                            "--ignoreskippedcluster"
+                            lv-path))))
+
+        ;; -----------------------------
+        ;; MAIN FLOW
+        ;; -----------------------------
+
+        (begin
+          (format #t "Enabling LVM targets: ~a~%" targets)
+
+          ;; 1. Activate LVM
+          (activate-lvm)
+
+          ;; 2. Ensure specific LVs
+          (for-each activate-target targets)
+
+          ;; 3. Wait for /sys
+          (sleep 1)
+
+          ;; 4. Create all links
+          (for-each create-mapper-symlink targets)
+
+          #t))))
+
+(define (open-lvm-device-with-rule source targets)
+  (with-imported-modules
+      (source-module-closure '((gnu build file-systems)
+                               (srfi srfi-1)
+                               (ice-9 match)))
+    #~(let ((targets  '#$targets)
+            (lvm-bin  #$(file-append lvm2-static "/sbin/lvm")))
+
+        ;; -----------------------------
+        ;; Helpers
+        ;; -----------------------------
+
+        (define (ensure-dir path)
+          (unless (file-exists? path)
+            (mkdir-p path)))
+
+        (define (safe-symlink target link)
+          (unless (file-exists? link)
+            (symlink target link)))
+
+        ;; -----------------------------
+        ;; DM discovery via /sys
+        ;; -----------------------------
+
+        (define (list-dm-devices)
+          (filter (lambda (d) (string-prefix? "dm-" d))
+                  (scandir "/sys/block")))
+
+        (define (dm-name dm)
+          (let ((path (string-append "/sys/block/" dm "/dm/name")))
+            (and (file-exists? path)
+                 (call-with-input-file path get-line))))
+
+        (define (find-dm-device name)
+          (let loop ((devices (list-dm-devices)))
+            (match devices
+              (() #f)
+              ((d . rest)
+               (let ((n (dm-name d)))
+                 (if (and n (string=? n name))
+                     d
+                     (loop rest)))))))
+
+        ;; -----------------------------
+        ;; Symlink creation logic
+        ;; -----------------------------
+
+        (define (create-mapper-symlink name)
+          (let ((mapper (string-append "/dev/mapper/" name)))
+            (let retry ((n 10))
+              (let ((dm (find-dm-device name)))
+                (cond
+                 (dm
+                  (begin
+                    (ensure-dir "/dev/mapper")
+                    (safe-symlink (string-append "../" dm) mapper)
+                    (format #t "Mapped ~a -> ~a~%" name dm)
+                    #t))
+                 ((> n 0)
+                  (begin
+                    (sleep 1)
+                    (retry (- n 1))))
+                 (else
+                  (begin
+                    (format #t "ERROR: Could not find dm device for ~a~%" name)
+                    #f)))))))
+
+        ;; -----------------------------
+        ;; Activation logic
+        ;; -----------------------------
+
+        (define (activate-lvm)
+          (format #t "Activating LVM...\n")
+          (zero? (system* lvm-bin "vgchange" "-ay")))
+
+        (define (activate-target trg)
+          ;; trg format: vg-lv
+          (let ((lv-path (string-join (string-split trg #\-) "/")))
+            (zero? (system* lvm-bin
+                            "lvchange"
+                            "-aay" "-y"
+                            "--sysinit"
+                            "--ignoreskippedcluster"
+                            lv-path))))
+
+        ;; -----------------------------
+        ;; MAIN FLOW
+        ;; -----------------------------
+
+        (begin
+          (format #t "Enabling LVM targets: ~a~%" targets)
+
+          ;; 1. Activate all VGs
+          (activate-lvm)
+
+          ;; 2. Ensure specific LVs active
+          (for-each activate-target targets)
+
+          ;; 3. Wait a bit for /sys to settle
+          (sleep 1)
+
+          ;; 4. Create mapper symlinks
+          (for-each create-mapper-symlink targets)
+
+          #t))))
+
+
+
+
+(define (open-lvm-device-use-sys source targets)
+  (with-imported-modules (source-module-closure '((gnu build file-systems)))
+    #~(let ((source   #$source)
+            (targets  '#$targets)
+            (lvm-bin  #$(file-append lvm2-static "/sbin/lvm")))
+
+        (define (find-dm-device name)
+          (let loop ((devices (scandir "/sys/block")))
+            (match devices
+              (() #f)
+              ((d . rest)
+               (let ((path (string-append "/sys/block/" d "/dm/name")))
+                 (if (and (string-prefix? "dm-" d)
+                          (file-exists? path))
+                     (let ((n (call-with-input-file path get-line)))
+                       (if (string=? n name)
+                           d
+                           (loop rest)))
+                     (loop rest)))))))
+
+        (define (ensure-mapper-symlink trg)
+          (let* ((mapper-path (string-append "/dev/mapper/" trg))
+                 (dm (find-dm-device trg)))
+            (when dm
+              (unless (file-exists? mapper-path)
+                (mkdir-p "/dev/mapper")
+                (symlink (string-append "../" dm) mapper-path)
+                (format #t "Created symlink ~a -> ~a~%" mapper-path dm)))))
+
+        (begin
+          (format #t "Enabling ~a~%" targets)
+
+          ;; Activate VGs/LVs (still required)
+          (zero? (system* lvm-bin "vgchange" "-ay"))
+
+          ;; Fallback: ensure specific LVs activated
+          (for-each
+           (lambda (trg)
+             (let ((vg (car (string-split trg #\-))))
+               (zero? (system* lvm-bin "lvchange" "-aay" "-y"
+                               "--sysinit" "--ignoreskippedcluster"
+                               (string-join (string-split trg #\-) "/")))))
+           targets)
+
+          ;; Now create symlinks via /sys lookup
+          ;; (for-each ensure-mapper-symlink targets)
+
+
+          (let retry ((n 5))
+            (let ((dm (find-dm-device trg)))
+              (if dm
+                  (ensure-mapper-symlink trg)
+                  (when (> n 0)
+                    (sleep 1)
+                    (retry (- n 1))))))
+
+
+          #t))))
+
+
+
 (define (open-lvm-device source targets)
   ;; BUG: Fix using https://github.com/Webconverger/webc/blob/1164d83512305d49a8c3dc37b5d26e2d4dd84204/usr/share/initramfs-tools/scripts/init-top/udev
   "Return a gexp that maps SOURCES to TARGETSS as a LVM device, using
 'lvm'."
   (with-imported-modules (source-module-closure '((gnu build file-systems)))
-                         #~(let ((source   #$source)
-                                 (targets  '#$targets)
-                                 (lvm-bin  #$(file-append lvm2-static "/sbin/lvm")))
-                             ;; Use 'lvm2-static', not 'lvm2', to avoid pulling the
-                             ;; whole world inside the initrd (for when we're in an initrd).
-                             (begin
-                               (format #t "Enabling ~a~%" targets)
-                               (map (lambda (trg)
-                                      (let ((trg-mapper-path (string-append "/dev/mapper/" trg)))
-                                        (unless (file-exists? trg-mapper-path)
-                                          (zero? (system* lvm-bin "vgscan" "--mknodes"))
-                                          (unless (file-exists? trg-mapper-path)
-                                            (sleep 1)
-                                            (zero? (system* lvm-bin "vgchange" "-ay" (car (string-split trg #\-))))
-                                            (unless (file-exists? trg-mapper-path)
-                                              (sleep 1)
-                                              (zero? (system* lvm-bin "lvchange" "-aay" "-y" "--sysinit" "--ignoreskippedcluster"
-                                                              (string-join (string-split trg #\-) "/")))
-                                              (unless (file-exists? trg-mapper-path)
-                                                (sleep 1)
-                                                (zero? (system* lvm-bin "vgmknodes" "--refresh" (car (string-split trg #\-))))))))))
-                                    targets)
-                               #t))))
+    #~(let ((source   #$source)
+            (targets  '#$targets)
+            (lvm-bin  #$(file-append lvm2-static "/sbin/lvm")))
+        ;; Use 'lvm2-static', not 'lvm2', to avoid pulling the
+        ;; whole world inside the initrd (for when we're in an initrd).
+        (begin
+          (format #t "Enabling ~a~%" targets)
+          (map (lambda (trg)
+                 (let ((trg-mapper-path (string-append "/dev/mapper/" trg)))
+                   (unless (file-exists? trg-mapper-path)
+                     (zero? (system* lvm-bin "vgscan" "--mknodes"))
+                     (unless (file-exists? trg-mapper-path)
+                       (sleep 1)
+                       (zero? (system* lvm-bin "vgchange" "-ay" (car (string-split trg #\-))))
+                       (unless (file-exists? trg-mapper-path)
+                         (sleep 1)
+                         (zero? (system* lvm-bin "lvchange" "-aay" "-y" "--sysinit" "--ignoreskippedcluster"
+                                         (string-join (string-split trg #\-) "/")))
+                         (unless (file-exists? trg-mapper-path)
+                           (sleep 1)
+                           (zero? (system* lvm-bin "vgmknodes" "--refresh" (car (string-split trg #\-))))))))))
+               targets)
+          #t))))
 
 (define (close-lvm-device source targets)
   "Return a gexp that closes TARGETS, a LVM device."
