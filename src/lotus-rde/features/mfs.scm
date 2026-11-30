@@ -298,89 +298,89 @@
                                (cons entry result)
                                result))))))
 
-           (define (find-dm-device name)
-             (let loop ((devices (list-dm-devices)))
-               (if (null? devices)
-                   #f
-                   (let ((d (car devices))
-                         (rest (cdr devices)))
-                     (let ((path (string-append "/sys/block/" d "/dm/name")))
-                       (if (and (string-prefix? "dm-" d)
-                                (file-exists? path))
-                           (let ((n (call-with-input-file path get-line)))
-                             (if (string=? n name)
-                                 d
-                                 (loop rest)))
-                           (loop rest)))))))
+          (define (find-dm-device name)
+            (let loop ((devices (list-dm-devices)))
+              (if (null? devices)
+                  #f
+                  (let ((d (car devices))
+                        (rest (cdr devices)))
+                    (let ((path (string-append "/sys/block/" d "/dm/name")))
+                      (if (and (string-prefix? "dm-" d)
+                               (file-exists? path))
+                          (let ((n (call-with-input-file path get-line)))
+                            (if (string=? n name)
+                                d
+                                (loop rest)))
+                          (loop rest)))))))
 
-           (define (ensure-mapper-symlink trg)
-             (let* ((mapper-path (string-append "/dev/mapper/" trg))
-                    (dm (find-dm-device trg))
-                    (ls-bin (file-append coreutils "/bin/ls")))
-               (format #t "Ensuring symlink for ~a: mapper-path=~a, dm=~a~%" trg mapper-path dm)
-               (system* ls-bin "-l" (string-append "/dev/" dm))
-               (when dm
-                 (unless (file-exists? mapper-path)
-                   (mkdir-p "/dev/mapper")
-                   (symlink (string-append "../" dm) mapper-path)
-                   (format #t "Created symlink ~a -> ~a~%"
-                           mapper-path dm)))))
+          (define (ensure-mapper-symlink trg)
+            (let* ((mapper-path (string-append "/dev/mapper/" trg))
+                   (dm (find-dm-device trg))
+                   (ls-bin #$(file-append coreutils "/bin/ls")))
+              (format #t "Ensuring symlink for ~a: mapper-path=~a, dm=~a~%" trg mapper-path dm)
+              (system* ls-bin "-l" (string-append "/dev/" dm))
+              (when dm
+                (unless (file-exists? mapper-path)
+                  (mkdir-p "/dev/mapper")
+                  (symlink (string-append "../" dm) mapper-path)
+                  (format #t "Created symlink ~a -> ~a~%"
+                          mapper-path dm)))))
 
-           (begin
-             (let ((ls-bin (file-append coreutils "/bin/ls")))
-               (format #t "Enabling ~a~%" targets)
+          (begin
+            (let ((ls-bin #$(file-append coreutils "/bin/ls")))
+              (format #t "Enabling ~a~%" targets)
 
-               (format #t "Listing /dev/mapper before activation:~%")
-               (system* ls-bin "-l" "/dev/mapper")
-               (format #t "Listing /dev/dm-2 before activation:~%")
-               (system* ls-bin "-l" "/dev/dm-2")
-               (format #t "Listing /dev/dm-11 before activation:~%")
-               (system* ls-bin "-l" "/dev/dm-11")
+              (format #t "Listing /dev/mapper before activation:~%")
+              (system* ls-bin "-l" "/dev/mapper")
+              (format #t "Listing /dev/dm-2 before activation:~%")
+              (system* ls-bin "-l" "/dev/dm-2")
+              (format #t "Listing /dev/dm-11 before activation:~%")
+              (system* ls-bin "-l" "/dev/dm-11")
 
-               ;; Activate VGs/LVs
-               (zero? (system* lvm-bin "vgchange" "-ay"))
-
-
-               (format #t "AFTER Listing /dev/mapper before activation:~%")
-               (system* ls-bin "-l" "/dev/mapper")
-               (format #t "AFTER Listing /dev/dm-2 before activation:~%")
-               (system* ls-bin "-l" "/dev/dm-2")
-               (format #t "AFTER Listing /dev/dm-11 before activation:~%")
-               (system* ls-bin "-l" "/dev/dm-11")
+              ;; Activate VGs/LVs
+              (zero? (system* lvm-bin "vgchange" "-ay"))
 
 
-               ;; Fallback: activate specific LVs
-               (for-each
-                (lambda (trg)
-                  (zero? (system* lvm-bin
-                                  "lvchange" "-aay" "-y"
-                                  "--sysinit" "--ignoreskippedcluster"
-                                  (string-join
-                                   (string-split trg #\-)
-                                   "/"))))
-                targets)
+              (format #t "AFTER Listing /dev/mapper before activation:~%")
+              (system* ls-bin "-l" "/dev/mapper")
+              (format #t "AFTER Listing /dev/dm-2 before activation:~%")
+              (system* ls-bin "-l" "/dev/dm-2")
+              (format #t "AFTER Listing /dev/dm-11 before activation:~%")
+              (system* ls-bin "-l" "/dev/dm-11")
 
 
-               (format #t "AFTER1 Listing /dev/mapper before activation:~%")
-               (system* ls-bin "-l" "/dev/mapper")
-               (format #t "AFTER1 Listing /dev/dm-2 before activation:~%")
-               (system* ls-bin "-l" "/dev/dm-2")
-               (format #t "AFTER1 Listing /dev/dm-11 before activation:~%")
-               (system* ls-bin "-l" "/dev/dm-11")
+              ;; Fallback: activate specific LVs
+              (for-each
+               (lambda (trg)
+                 (zero? (system* lvm-bin
+                                 "lvchange" "-aay" "-y"
+                                 "--sysinit" "--ignoreskippedcluster"
+                                 (string-join
+                                  (string-split trg #\-)
+                                  "/"))))
+               targets)
 
-               ;; Find devices and create mapper symlinks
-               (for-each
-                (lambda (trg)
-                  (let retry ((n 5))
-                    (let ((dm (find-dm-device trg)))
-                      (if dm
-                          (ensure-mapper-symlink trg)
-                          (when (> n 0)
-                            (sleep 1)
-                            (retry (- n 1)))))))
-                targets)
 
-               #t))))))
+              (format #t "AFTER1 Listing /dev/mapper before activation:~%")
+              (system* ls-bin "-l" "/dev/mapper")
+              (format #t "AFTER1 Listing /dev/dm-2 before activation:~%")
+              (system* ls-bin "-l" "/dev/dm-2")
+              (format #t "AFTER1 Listing /dev/dm-11 before activation:~%")
+              (system* ls-bin "-l" "/dev/dm-11")
+
+              ;; Find devices and create mapper symlinks
+              (for-each
+               (lambda (trg)
+                 (let retry ((n 5))
+                   (let ((dm (find-dm-device trg)))
+                     (if dm
+                         (ensure-mapper-symlink trg)
+                         (when (> n 0)
+                           (sleep 1)
+                           (retry (- n 1)))))))
+               targets)
+
+              #t))))))
 
 
 
