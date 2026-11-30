@@ -14,6 +14,7 @@
   #:use-module (gnu system mapped-devices)
   #:use-module (gnu system file-systems)
   #:use-module (gnu system uuid)
+  #:use-module (gnu packages base)
   #:use-module (gnu packages linux)
   #:use-module (rde features system)
   #:export (feature-mapped-file-systems
