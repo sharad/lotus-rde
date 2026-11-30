@@ -324,25 +324,26 @@
                            mapper-path dm)))))
 
            (begin
-             (format #t "Enabling ~a~%" targets)
+             (let ((ls-bin (file-append coreutils "/bin/ls")))
+               (format #t "Enabling ~a~%" targets)
 
              (format #t "Listing /dev/mapper before activation:~%")
-             (system* "ls" "-l" "/dev/mapper")
+             (system* ls-bin "-l" "/dev/mapper")
              (format #t "Listing /dev/dm-2 before activation:~%")
-             (system* "ls" "-l" "/dev/dm-2")
+             (system* ls-bin "-l" "/dev/dm-2")
              (format #t "Listing /dev/dm-11 before activation:~%")
-             (system* "ls" "-l" "/dev/dm-11")
+             (system* ls-bin "-l" "/dev/dm-11")
 
              ;; Activate VGs/LVs
              (zero? (system* lvm-bin "vgchange" "-ay"))
 
 
              (format #t "AFTER Listing /dev/mapper before activation:~%")
-             (system* "ls" "-l" "/dev/mapper")
+             (system* ls-bin "-l" "/dev/mapper")
              (format #t "AFTER Listing /dev/dm-2 before activation:~%")
-             (system* "ls" "-l" "/dev/dm-2")
+             (system* ls-bin "-l" "/dev/dm-2")
              (format #t "AFTER Listing /dev/dm-11 before activation:~%")
-             (system* "ls" "-l" "/dev/dm-11")
+             (system* ls-bin "-l" "/dev/dm-11")
 
 
              ;; Fallback: activate specific LVs
@@ -358,11 +359,11 @@
 
 
              (format #t "AFTER1 Listing /dev/mapper before activation:~%")
-             (system* "ls" "-l" "/dev/mapper")
+             (system* ls-bin "-l" "/dev/mapper")
              (format #t "AFTER1 Listing /dev/dm-2 before activation:~%")
-             (system* "ls" "-l" "/dev/dm-2")
+             (system* ls-bin "-l" "/dev/dm-2")
              (format #t "AFTER1 Listing /dev/dm-11 before activation:~%")
-             (system* "ls" "-l" "/dev/dm-11")
+             (system* ls-bin "-l" "/dev/dm-11")
 
              ;; Find devices and create mapper symlinks
              (for-each
@@ -376,7 +377,7 @@
                           (retry (- n 1)))))))
               targets)
 
-            #t)))))
+            #t))))))
 
 
 
