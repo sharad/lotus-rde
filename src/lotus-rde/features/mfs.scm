@@ -320,34 +320,35 @@
                    (ls-bin #$(file-append coreutils "/bin/ls")))
               (format #t "Ensuring symlink for ~a: mapper-path=~a, dm=~a~%" trg mapper-path dm)
               (system* ls-bin "-l" (string-append "/dev/" dm))
-              (when dm
+              (if (and dm
+                       (file-exists? (string-append "/dev/" dm)))
                 (unless (file-exists? mapper-path)
                   (mkdir-p "/dev/mapper")
                   (symlink (string-append "../" dm) mapper-path)
                   (format #t "Created symlink ~a -> ~a~%"
-                          mapper-path dm)))))
+                          mapper-path dm)
+                  (system* ls-bin "-l" (string-append "/dev/" dm) mapper-path))
+                (format #t "ERROR: Could not find dm device ~a for ~a~%"
+                        (string-append "/dev/" dm)
+                        trg))))
 
           (begin
             (let ((ls-bin #$(file-append coreutils "/bin/ls")))
               (format #t "Enabling ~a~%" targets)
 
+              (format #t "Listing /dev/ before activation:~%")
+              (system* ls-bin "-l" "/dev/")
               (format #t "Listing /dev/mapper before activation:~%")
-              (system* ls-bin "-l" "/dev/mapper")
-              (format #t "Listing /dev/dm-2 before activation:~%")
-              (system* ls-bin "-l" "/dev/dm-2")
-              (format #t "Listing /dev/dm-11 before activation:~%")
-              (system* ls-bin "-l" "/dev/dm-11")
+              (system* ls-bin "-l" "/dev/mapper/")
 
               ;; Activate VGs/LVs
               (zero? (system* lvm-bin "vgchange" "-ay"))
 
 
+              (format #t "AFTER Listing /dev/ before activation:~%")
+              (system* ls-bin "-l" "/dev/")
               (format #t "AFTER Listing /dev/mapper before activation:~%")
-              (system* ls-bin "-l" "/dev/mapper")
-              (format #t "AFTER Listing /dev/dm-2 before activation:~%")
-              (system* ls-bin "-l" "/dev/dm-2")
-              (format #t "AFTER Listing /dev/dm-11 before activation:~%")
-              (system* ls-bin "-l" "/dev/dm-11")
+              (system* ls-bin "-l" "/dev/mapper/")
 
 
               ;; Fallback: activate specific LVs
@@ -362,12 +363,10 @@
                targets)
 
 
+              (format #t "AFTER1 Listing /dev/ before activation:~%")
+              (system* ls-bin "-l" "/dev/")
               (format #t "AFTER1 Listing /dev/mapper before activation:~%")
-              (system* ls-bin "-l" "/dev/mapper")
-              (format #t "AFTER1 Listing /dev/dm-2 before activation:~%")
-              (system* ls-bin "-l" "/dev/dm-2")
-              (format #t "AFTER1 Listing /dev/dm-11 before activation:~%")
-              (system* ls-bin "-l" "/dev/dm-11")
+              (system* ls-bin "-l" "/dev/mapper/")
 
               ;; Find devices and create mapper symlinks
               (for-each
