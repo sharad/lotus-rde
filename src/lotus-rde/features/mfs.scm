@@ -340,6 +340,7 @@
               (system* ls-bin "-l" "/dev/")
               (format #t "Listing /dev/mapper before activation:~%")
               (system* ls-bin "-l" "/dev/mapper/")
+              (sleep 10)
 
               ;; Activate VGs/LVs
               (zero? (system* lvm-bin "vgchange" "-ay"))
@@ -349,6 +350,7 @@
               (system* ls-bin "-l" "/dev/")
               (format #t "AFTER Listing /dev/mapper before activation:~%")
               (system* ls-bin "-l" "/dev/mapper/")
+              (sleep 10)
 
 
               ;; Fallback: activate specific LVs
@@ -367,6 +369,7 @@
               (system* ls-bin "-l" "/dev/")
               (format #t "AFTER1 Listing /dev/mapper before activation:~%")
               (system* ls-bin "-l" "/dev/mapper/")
+              (sleep 10)
 
               ;; Find devices and create mapper symlinks
               (for-each
