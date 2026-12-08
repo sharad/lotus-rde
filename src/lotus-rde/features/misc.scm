@@ -46,6 +46,7 @@
   #:use-module (gnu packages emacs)
   #:use-module (gnu packages gnupg)
   #:use-module (gnu packages ibus)
+  #:use-module (gnu packages image)
   #:use-module (gnu packages pulseaudio)
   #:use-module (gnu packages hardware)
   #:use-module (gnu packages version-control)
@@ -141,6 +142,7 @@
             feature-lotus-x-services
             feature-lotus-nox-group-services
             feature-lotus-x-group-services
+            feature-xscreenshot-service
             feature-msteam
             feature-zoom
             feature-doc-publishing
@@ -1268,6 +1270,34 @@
    (home-services-getter get-home-services)))
 
 
+
+(define* (feature-xscreenshot-service #:key
+                                      (flameshot flameshot))
+  (define* (get-home-services config)
+    (list
+     (simple-service
+      'lotus-user-services
+      home-shepherd-service-type
+      (list
+       (let ((cmd (file-append flameshot "/bin/flameshot")))
+       (shepherd-service
+        (provision '(flameshot))
+        (auto-start? #t)
+        (start #~(lambda ( . args)
+                   (let* ((log-file   #$log-file-gexp)
+                          (constructor (make-forkexec-constructor (list cmd)
+                                                                  #:create-session? #f
+                                                                  #:log-file (log-file "flameshot"))))
+                     (apply constructor args))))
+        (stop  #~(make-kill-destructor))
+        (respawn? #f)
+        (respawn-delay 600)
+        (respawn-limit 1)
+        (requirement '(xawaken-session-down))))))))
+  (feature
+   (values `((shepherd-flameshot shepherd-flameshot)))
+   (name 'xscreenshot-service)
+   (home-services-getter get-home-services)))
 
 
 (define* (feature-flatpak-service #:key
