@@ -49,33 +49,32 @@
                  ;; ("69-dm-lvm.rules" ,(file-append lvm2 "/lib/udev/rules.d/69-dm-lvm.rules"))
                  ;; your own rules via plain-file
 
- (define udev-pre-mount
-   #~(let ((udevd   #$(file-append eudev "/sbin/udevd"))
-           (udevadm #$(file-append eudev "/bin/udevadm")))
-       (mkdir-p "/run/udev")
-       ;; Same variable the udev shepherd service sets, as far as I remember.
-       ;; Verify in gnu/services/base.scm (udev-shepherd-service).
-       (setenv "EUDEV_RULES_DIRECTORY" #$initrd-udev-rules)
-       (invoke udevd "--daemon")
-       ;; wait-for-udevd: poll for the control socket
-       (let loop ((tries 50))
-         (cond ((file-exists? "/run/udev/control") #t)
-               ((zero? tries) (error "udevd did not start"))
-               (else (usleep 100000) (loop (- tries 1)))))
-       (invoke udevadm "trigger" "--action=add")
-       (system* udevadm "settle" "--timeout=30")   ; non-fatal
-       (invoke udevadm "control" "--exit")
-       ;; pre-mount must be true
-       #t))
+  (define udev-pre-mount
+    #~(let ((udevd   #$(file-append eudev "/sbin/udevd"))
+            (udevadm #$(file-append eudev "/bin/udevadm")))
+        (mkdir-p "/run/udev")
+        ;; Same variable the udev shepherd service sets, as far as I remember.
+        ;; Verify in gnu/services/base.scm (udev-shepherd-service).
+        (setenv "EUDEV_RULES_DIRECTORY" #$initrd-udev-rules)
+        (invoke udevd "--daemon")
+        ;; wait-for-udevd: poll for the control socket
+        (let loop ((tries 50))
+          (cond ((file-exists? "/run/udev/control") #t)
+                ((zero? tries) (error "udevd did not start"))
+                (else (usleep 100000) (loop (- tries 1)))))
+        (invoke udevadm "trigger" "--action=add")
+        (system* udevadm "settle" "--timeout=30")   ; non-fatal
+        (invoke udevadm "control" "--exit")
+        ;; pre-mount must be true
+        #t))
 
- (raw-initrd file-systems
-             #:linux-modules '(...)               ; copy from base-initrd
-             #:helper-packages (file-system-packages file-systems)
-             #:mapped-devices mapped-devices
-             #:pre-mount (if (lvm-used? mapped-devices)
-                             udev-pre-mount
-                             #t)))
-
+  (raw-initrd file-systems
+              #:linux-modules '(...)               ; copy from base-initrd
+              #:helper-packages (file-system-packages file-systems)
+              #:mapped-devices mapped-devices
+              #:pre-mount (if (lvm-used? mapped-devices)
+                              udev-pre-mount
+                              #t)))
 
 
 (define (open-lvm-device source targets)
