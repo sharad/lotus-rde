@@ -989,8 +989,8 @@
                                                (car args)
                                                #$server))
                                    (log-file   #$log-file-gexp)
-                                   (log-file-loc (string-append "desklow-client" "-" server))
-                                   (constructor (make-forkexec-constructor (list cmd mode "-f"
+                                   (log-file-loc (string-append "desklow-client" "-" #$server))
+                                   (constructor (make-forkexec-constructor (list #$cmd #$mode "-f"
                                                                                  ;; "--debug" "INFO"
                                                                                  "--debug" "DEBUG1"
                                                                                  "--sync-language"
@@ -1289,7 +1289,7 @@
           (provision '(flameshot))
           (auto-start? #t)
           (start #~(lambda ( . args)
-                     (let* ((constructor (make-forkexec-constructor (list cmd)
+                     (let* ((constructor (make-forkexec-constructor (list #$cmd)
                                                                     #:create-session? #f
                                                                     #:log-file #$(log-file "flameshot"))))
                        (apply constructor args))))
