@@ -165,7 +165,6 @@
         (feature-login-shell #:login-shell login-shell)
 
         (feature-substitutes)
-        (feature-xscreenshot-service)
         (feature-gnome-desktop-services)
         (feature-file-database-services)
         ;; ;; (feature-guix-publish-services)

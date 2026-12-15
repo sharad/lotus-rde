@@ -1276,24 +1276,28 @@
   (define* (get-home-services config)
     (list
      (simple-service
+      'lotus-shepherd-flameshot-packages
+      home-profile-service-type
+      (list flameshot))
+
+     (simple-service
       'lotus-user-services
       home-shepherd-service-type
       (list
        (let ((cmd (file-append flameshot "/bin/flameshot")))
-       (shepherd-service
-        (provision '(flameshot))
-        (auto-start? #t)
-        (start #~(lambda ( . args)
-                   (let* ((log-file   #$log-file-gexp)
-                          (constructor (make-forkexec-constructor (list cmd)
-                                                                  #:create-session? #f
-                                                                  #:log-file (log-file "flameshot"))))
-                     (apply constructor args))))
-        (stop  #~(make-kill-destructor))
-        (respawn? #f)
-        (respawn-delay 600)
-        (respawn-limit 1)
-        (requirement '(xawaken-session-down))))))))
+         (shepherd-service
+          (provision '(flameshot))
+          (auto-start? #t)
+          (start #~(lambda ( . args)
+                     (let* ((constructor (make-forkexec-constructor (list cmd)
+                                                                    #:create-session? #f
+                                                                    #:log-file #$(log-file "flameshot"))))
+                       (apply constructor args))))
+          (stop  #~(make-kill-destructor))
+          (respawn? #f)
+          (respawn-delay 600)
+          (respawn-limit 1)
+          (requirement '(xawaken-session-down))))))))
   (feature
    (values `((shepherd-flameshot shepherd-flameshot)))
    (name 'xscreenshot-service)
