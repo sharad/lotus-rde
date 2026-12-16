@@ -372,6 +372,7 @@ obsolete/clear:
 
 
 obselete/run:
+	$(MAKE) guix-pull-nochannel
 	$(MAKE) rde/system/reconfigure
 	- $(MAKE) rde/home/reconfigure
 	$(MAKE) obselete/update
