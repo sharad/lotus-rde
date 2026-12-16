@@ -373,10 +373,10 @@ obsolete/clear:
 
 obsolete/run:
 	$(MAKE) guix-pull-nochannel
-	$(MAKE) rde/system/reconfigure
+	$(MAKE) sudo/rde/system/reconfigure
 	- $(MAKE) rde/home/reconfigure
-	$(MAKE) obselete/update
-	$(MAKE) obselete/clear
+	$(MAKE) obsolete/update
+	$(MAKE) obsolete/clear
 
 # function pkgmgr_get_available_pcent_free_in_part()
 # {
