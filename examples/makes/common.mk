@@ -371,7 +371,7 @@ obsolete/clear:
 	~/.bin/lotus-clear -p
 
 
-obselete/run:
+obsolete/run:
 	$(MAKE) guix-pull-nochannel
 	$(MAKE) rde/system/reconfigure
 	- $(MAKE) rde/home/reconfigure
