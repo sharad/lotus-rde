@@ -221,7 +221,7 @@ rde/home/build:
 	make guix-update-current-channels-force
 
 rde/home/reconfigure:
-	RDE_TARGET=home ${GUIX} home $(GUIX_HOME_FLAGS) \
+	- RDE_TARGET=home ${GUIX} home $(GUIX_HOME_FLAGS) \
 	reconfigure ${CONFIGS} && \
 	make guix-update-current-channels-force
 
@@ -373,6 +373,7 @@ obsolete/clear:
 
 obselete/run:
 	$(MAKE) rde/system/reconfigure
+	- $(MAKE) rde/home/reconfigure
 	$(MAKE) obselete/update
 	$(MAKE) obselete/clear
 

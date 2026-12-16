@@ -1135,7 +1135,7 @@ playing sounds.")
     (propagated-inputs (list python-anytree
                              python-cmd2
                              python-docopt
-                             python-fusepy
+                             ;; python-fusepy
                              ;; python-gnureadline
                              python-natsort
                              python-pyfzf
