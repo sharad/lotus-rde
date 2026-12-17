@@ -23,6 +23,7 @@
   #:use-module (gnu system file-systems)
   #:use-module (gnu system uuid)
   #:use-module (gnu packages linux)
+  #:use-module (gnu packages gnome)
   #:use-module (rde features)
   #:export (lotus-rde-config-values-hash
             lotus-rde-config-values-alist
@@ -32,6 +33,7 @@
             log-file-gexp
             make-cmd-destructor
             make-cmd-destructor-gexp
+            get-secret-gexp
             get-active-requirements
             find-dependent-services
             file->package
@@ -103,6 +105,49 @@
           (apply system-destructor
                  running
                  args)))))
+
+(define get-secret-gexp
+  (use-modules (ice-9 popen)
+               (ice-9 textual-ports)
+               (ice-9 ftw)
+               (srfi srfi-13))
+  #~(lambda (key value)
+      (let* ((popen-module
+              (resolve-interface '(ice-9 popen)))
+             (textual-module
+              (resolve-interface '(ice-9 textual-ports)))
+             (open-pipe*
+              (module-ref popen-module 'open-pipe*))
+             (close-pipe
+              (module-ref popen-module 'close-pipe))
+             (get-string-all
+              (module-ref textual-module 'get-string-all)))
+
+        (let loop ((attempt 0))
+          (let* ((port
+                  (open-pipe* "r"
+                              #$(file-append libsecret
+                                             "/bin/secret-tool")
+                              "lookup"
+                              key value))
+                 (password (get-string-all port))
+                 (status (close-pipe port))
+                 (password
+                  (if (and (> (string-length password) 0)
+                           (char=? (string-ref password
+                                               (- (string-length password) 1))
+                                   #\newline))
+                      (substring password 0 (- (string-length password) 1))
+                      password)))
+
+            (if (and (zero? (status:exit-val status))
+                     (not (string=? password "")))
+                password
+                (if (< attempt 10)
+                    (begin
+                      (sleep 2)
+                      (loop (+ attempt 1)))
+                    (error "Unable to retrieve rclone password"))))))))
 
 
 

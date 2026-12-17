@@ -772,6 +772,10 @@ fi
         (feature-ssh-transient)
         (feature-gui-theme)
         (feature-xscreenshot-service)
+        (feature-rclone-mount-gdrive-service
+         #:rclone-gdrive-remote "sh4r4d-UNANNEX-TMP-Volatile"
+         #:rclone-mount-point (string-append (getenv "HOME") "/mnt/gdrive")
+         #:secret-key-value '("rclone-config" "rclone-config"))
         ;; (feature-ai-agent)
         (feature-lotus-music)))
 

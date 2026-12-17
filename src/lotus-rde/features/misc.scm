@@ -51,6 +51,7 @@
   #:use-module (gnu packages hardware)
   #:use-module (gnu packages version-control)
   #:use-module (gnu packages browser-extensions)
+  #:use-module (gnu packages sync)
   #:use-module (rde packages)
 
   #:use-module (srfi srfi-1)
@@ -143,6 +144,7 @@
             feature-lotus-nox-group-services
             feature-lotus-x-group-services
             feature-xscreenshot-service
+            feature-rclone-mount-gdrive-service
             feature-msteam
             feature-zoom
             feature-doc-publishing
@@ -1281,7 +1283,7 @@
       (list flameshot))
 
      (simple-service
-      'lotus-user-services
+      'xscreenshot-services
       home-shepherd-service-type
       (list
        (let ((cmd (file-append flameshot "/bin/flameshot")))
@@ -1302,7 +1304,103 @@
    (values `((shepherd-flameshot shepherd-flameshot)))
    (name 'xscreenshot-service)
    (home-services-getter get-home-services)))
+
 
+(define* (feature-rclone-mount-gdrive-service #:key
+                                              (rclone rclone)
+                                              (libsecret libsecret)
+                                              (secret-key-value '("key" "value"))
+                                              (rclone-gdrive-remote "gdrive")
+                                              (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
+                                              (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
+                                              (rclone-gdrive-mount-opts '("--vfs-cache-mode" "full"
+                                                                          "--dir-cache-time" "72h")))
+  (define* (get-home-services config)
+    (list
+     (simple-service
+      'lotus-shepherd-rclone-packages
+      home-profile-service-type
+      (list rclone))
+     (simple-service
+      'rclone-gdrive-services
+      home-shepherd-service-type
+      (list
+       (let ((cmd (file-append rclone "/bin/rclone"))
+             (remote rclone-gdrive-remote)
+             (mount-point rclone-mount-point)
+             (cache-dir rclone-cache-dir)
+             (mount-opts rclone-gdrive-mount-opts))
+         (shepherd-service
+          (provision '(rclone-gdrive-mount))
+          (auto-start? #t)
+          (start #~(begin
+                     ;; (use-modules (ice-9 popen)
+                     ;;              (ice-9 textual-ports)
+                     ;;              (ice-9 ftw)
+                     ;;              (srfi srfi-13))
+                     (lambda ( . args)
+                       ;; (define (get-rclone-password)
+                       ;;   (let loop ((attempt 0))
+                       ;;     (let* ((port
+                       ;;             (open-pipe* OPEN_READ
+                       ;;                         #$(file-append libsecret
+                       ;;                                        "/bin/secret-tool")
+                       ;;                         "lookup"
+                       ;;                         #$@secret-key-value))
+                       ;;            (password (get-line port))
+                       ;;            (status (close-pipe port)))
+
+                       ;;       (if (and (zero? (status:exit-val status))
+                       ;;                (not (eof-object? password))
+                       ;;                (not (string-null? password)))
+
+                       ;;           password
+
+                       ;;           (if (< attempt 10)
+                       ;;               (begin
+                       ;;                 (sleep 2)
+                       ;;                 (loop (+ attempt 1)))
+                       ;;               (error "Unable to retrieve rclone password"))))))
+                       ;; Create mount point directory if it doesn't exist
+                       (unless (file-is-directory? #$mount-point)
+                         (if (file-exists? #$mount-point)
+                             (error "Mount point exists but is not a directory:"
+                                    #$mount-point)
+                             (mkdir-p #$mount-point)))
+                       (display "CAN: ")
+                       (display (canonicalize-path
+                                 (string-append (getenv "HOME")
+                                                "/.config/rclone/rclone.conf")))
+                       (let* ((rclone-config
+                               (canonicalize-path
+                                (string-append (getenv "HOME")
+                                               "/.config/rclone/rclone.conf")))
+                              (password (#$get-secret-gexp #$@secret-key-value))
+                              (environment
+                               (append
+                                (list
+                                 (string-append "RCLONE_CONFIG=" rclone-config)
+                                 (string-append "RCLONE_CONFIG_PASS=" password))
+                                (environ)))
+                              (constructor (make-forkexec-constructor (list #$cmd "mount"
+                                                                            (string-append #$remote ":")
+                                                                            #$mount-point
+                                                                            "--cache-dir" #$cache-dir
+                                                                            #$@mount-opts)
+                                                                            #:create-session? #f
+                                                                            #:environment-variables environment
+                                                                            #:log-file #$(log-file "rclone-gdrive-mount"))))
+                         (apply constructor args)))))
+          (stop  #~(make-kill-destructor))
+          (respawn? #f)
+          (respawn-delay 600)
+          (respawn-limit 1)
+          (requirement '(xawaken-session-down))))))))
+  (feature
+   (values `((shepherd-rclone-gdrive-mount shepherd-rclone-gdrive-mount)))
+   (name 'rclone-mount-gdrive-service)
+   (home-services-getter get-home-services)))
+
 
 (define* (feature-flatpak-service #:key
                                   name
