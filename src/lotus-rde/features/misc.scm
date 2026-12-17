@@ -1333,44 +1333,17 @@
          (shepherd-service
           (provision '(rclone-gdrive-mount))
           (auto-start? #t)
-          (start #~(begin
-                     ;; (use-modules (ice-9 popen)
-                     ;;              (ice-9 textual-ports)
-                     ;;              (ice-9 ftw)
-                     ;;              (srfi srfi-13))
-                     (lambda ( . args)
-                       ;; (define (get-rclone-password)
-                       ;;   (let loop ((attempt 0))
-                       ;;     (let* ((port
-                       ;;             (open-pipe* OPEN_READ
-                       ;;                         #$(file-append libsecret
-                       ;;                                        "/bin/secret-tool")
-                       ;;                         "lookup"
-                       ;;                         #$@secret-key-value))
-                       ;;            (password (get-line port))
-                       ;;            (status (close-pipe port)))
-
-                       ;;       (if (and (zero? (status:exit-val status))
-                       ;;                (not (eof-object? password))
-                       ;;                (not (string-null? password)))
-
-                       ;;           password
-
-                       ;;           (if (< attempt 10)
-                       ;;               (begin
-                       ;;                 (sleep 2)
-                       ;;                 (loop (+ attempt 1)))
-                       ;;               (error "Unable to retrieve rclone password"))))))
+          (start #~(lambda ( . args)
                        ;; Create mount point directory if it doesn't exist
                        (unless (file-is-directory? #$mount-point)
                          (if (file-exists? #$mount-point)
                              (error "Mount point exists but is not a directory:"
                                     #$mount-point)
                              (mkdir-p #$mount-point)))
-                       (display "CAN: ")
-                       (display (canonicalize-path
-                                 (string-append (getenv "HOME")
-                                                "/.config/rclone/rclone.conf")))
+                       ;; (display "CAN: ")
+                       ;; (display (canonicalize-path
+                       ;;           (string-append (getenv "HOME")
+                       ;;                          "/.config/rclone/rclone.conf")))
                        (let* ((rclone-config
                                (canonicalize-path
                                 (string-append (getenv "HOME")
@@ -1390,7 +1363,7 @@
                                                                             #:create-session? #f
                                                                             #:environment-variables environment
                                                                             #:log-file #$(log-file "rclone-gdrive-mount"))))
-                         (apply constructor args)))))
+                         (apply constructor args))))
           (stop  #~(make-kill-destructor))
           (respawn? #f)
           (respawn-delay 600)
