@@ -106,6 +106,37 @@
                  running
                  args)))))
 
+
+;; #~(begin
+;;     (use-modules (ice-9 popen)
+;;                  (ice-9 textual-ports)
+;;                  (ice-9 ftw)
+;;                  (srfi srfi-13))
+;;     (lambda ( . args)
+;;          (define (get-secret key value)
+;;            (let loop ((attempt 0))
+;;              (let* ((port
+;;                      (open-pipe* OPEN_READ
+;;                                  #$(file-append libsecret
+;;                                                 "/bin/secret-tool")
+;;                                  "lookup"
+;;                                  key value))
+;;                     (password (get-line port))
+;;                     (status (close-pipe port)))
+
+;;                (if (and (zero? (status:exit-val status))
+;;                         (not (eof-object? password))
+;;                         (not (string-null? password)))
+
+;;                    password
+
+;;                    (if (< attempt 10)
+;;                        (begin
+;;                          (sleep 2)
+;;                          (loop (+ attempt 1)))
+;;                        (error "Unable to retrieve rclone password"))))))))
+
+
 (define get-secret-gexp
   (use-modules (ice-9 popen)
                (ice-9 textual-ports)
