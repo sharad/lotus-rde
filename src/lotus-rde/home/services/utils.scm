@@ -2033,7 +2033,7 @@ sender='org.bluez'")
        (if (eq? type 'server)
            ;; SERVER
            #~(make-forkexec-constructor
-              (list #$cmd #$type
+              (list #$cmd #$(symbol->string type)
                     "--no-daemon"
                     "--enable-crypto"
                     "--name"
@@ -2058,26 +2058,27 @@ sender='org.bluez'")
 
            ;; CLIENT
            #~(lambda ( . args)
-                     (let* ((server (if (pair? args)
-                                        (car args)
-                                        #$(deskflow-configuration-server cfg)))
-                            (port #$(deskflow-configuration-port cfg))
-                            (log-file   #$log-file-gexp)
-                            (log-file-loc (string-append "desklow-client" "-" server))
-                            (constructor (make-forkexec-constructor (list #$cmd #$type "-f"
-                                                                          ;; "--debug" "INFO"
-                                                                          "--debug" "DEBUG1"
-                                                                          "--sync-language"
-                                                                          "--name" (or (getenv "HOST") "host")
-                                                                          "--enable-crypto"
-                                                                          "--log" (log-file log-file-loc)
-                                                                          "--tls-cert"
-                                                                          (string-append (getenv "HOME")
-                                                                                         "/.config/Deskflow/tls/deskflow-client.pem")
-                                                                          (string-append server ":" port))
-                                                                    #:create-session? #f
-                                                                    #:log-file (log-file log-file-loc))))
-                       (apply constructor args)))))
+               (let* ((server (if (pair? args)
+                                  (car args)
+                                  #$(deskflow-configuration-server cfg)))
+                      (port #$(deskflow-configuration-port cfg))
+                      (log-file   #$log-file-gexp)
+                      (log-file-loc (string-append "desklow-client" "-" server))
+                      (constructor (make-forkexec-constructor (list #$cmd #$(symbol->string type)
+                                                                    "-f"
+                                                                    ;; "--debug" "INFO"
+                                                                    "--debug" "DEBUG1"
+                                                                    "--sync-language"
+                                                                    "--name" (or (getenv "HOST") "host")
+                                                                    "--enable-crypto"
+                                                                    "--log" (log-file log-file-loc)
+                                                                    "--tls-cert"
+                                                                    (string-append (getenv "HOME")
+                                                                                   "/.config/Deskflow/tls/deskflow-client.pem")
+                                                                    (string-append server ":" port))
+                                                              #:create-session? #f
+                                                              #:log-file (log-file log-file-loc))))
+                 (apply constructor args)))))
       (stop
        #~(make-kill-destructor))))))
 
