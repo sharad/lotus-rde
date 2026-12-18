@@ -138,10 +138,10 @@
 
 
 (define get-secret-gexp
-  (use-modules (ice-9 popen)
-               (ice-9 textual-ports)
-               (ice-9 ftw)
-               (srfi srfi-13))
+  ;; (use-modules (ice-9 popen)
+  ;;              (ice-9 textual-ports)
+  ;;              (ice-9 ftw)
+  ;;              (srfi srfi-13))
   #~(lambda (key value)
       (let* ((popen-module
               (resolve-interface '(ice-9 popen)))

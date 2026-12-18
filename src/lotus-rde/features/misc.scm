@@ -1463,9 +1463,9 @@
   (feature
    (values `((,(if server
                    'shepherd-deskflow-client
-                   shepherd-deskflow-server)
+                   'shepherd-deskflow-server)
               ,provide)))
-   (name shepherd-deskflow)
+   (name 'shepherd-deskflow)
    (home-services-getter get-home-services)))
 
 
