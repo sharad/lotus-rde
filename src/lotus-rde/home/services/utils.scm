@@ -2049,10 +2049,10 @@ sender='org.bluez'")
                     "--config"
                     (string-append
                      (getenv "HOME")
-                     "/.config/Deskflow/server.conf")
+                     "/.config/Deskflow/deskflow-server.conf")
                     "--tls-cert"
                     (string-append (getenv "HOME")
-                                   "/.config/Deskflow/tls/server.pem"))
+                                   "/.config/Deskflow/tls/deskflow-server.pem"))
               #:create-session? #f
               #:log-file #$(log-file "deskflow-server"))
 
