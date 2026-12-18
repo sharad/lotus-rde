@@ -2048,7 +2048,10 @@ sender='org.bluez'")
                     "--config"
                     (string-append
                      (getenv "HOME")
-                     "/.config/Deskflow/server.conf"))
+                     "/.config/Deskflow/server.conf")
+                    "--tls-cert"
+                    (string-append (getenv "HOME")
+                                   "/.config/Deskflow/tls/server.pem"))
               #:create-session? #f
               #:log-file #$(log-file "deskflow-server"))
 
@@ -2067,7 +2070,9 @@ sender='org.bluez'")
                                                                           "--name" (or (getenv "HOST") "host")
                                                                           "--enable-crypto"
                                                                           "--log" (log-file log-file-loc)
-                                                                          "--tls-cert" (string-append (getenv "HOME") "/.config/Deskflow/tls/deskflow-client.pem")
+                                                                          "--tls-cert"
+                                                                          (string-append (getenv "HOME")
+                                                                                         "/.config/Deskflow/tls/deskflow-client.pem")
                                                                           (string-append server ":" port))
                                                                     #:create-session? #f
                                                                     #:log-file (log-file log-file-loc))))
@@ -2094,6 +2099,28 @@ sender='org.bluez'")
      (deskflow-configuration))
    (description
     "Deskflow home service.")))
+
+
+;; ;; Example usage:
+;; ;;;; Install package + run server:
+;; (service
+;;  deskflow-service-type
+;;  (deskflow-configuration
+;;   (type 'server)))
+;; ;;;; Client without package:
+;; (service
+;;  deskflow-service-type
+;;  (deskflow-configuration
+;;   (type 'client)
+;;   (server "10.0.0.20")
+;;   (install-package? #f)))
+;; ;;;; Client with TLS:
+;; (service
+;;  deskflow-service-type
+;;  (deskflow-configuration
+;;   (type 'client)
+;;   (tls-cert
+;;    (local-file "./deskflow.pem"))))
 
 
 ;;;

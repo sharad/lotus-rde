@@ -297,22 +297,6 @@
      (respawn-limit 2)
      (auto-start? #f)
      (stop  #~(make-kill-destructor))
-     ;; (start #~(make-forkexec-constructor
-     ;;           (list #$cmd
-     ;;                 "-d" #$dev
-     ;;                 "-m" #$mp
-     ;;                 "-p" #$mode)
-     ;;           #:log-file #$log))
-
-     ;; (start #~(make-forkexec-constructor
-     ;;           (list ;; #$secfs-mount
-     ;;            (string-append (getenv "HOME")
-     ;;                           "/.bin/secfs-mount")
-     ;;            "-d" #$dev
-     ;;            "-m" #$mp
-     ;;            "-p" #$mode)
-     ;;           #:log-file #$log))
-
      (start #~(lambda ( . args)
                 (let* ((log-file   #$log-file-gexp)
                        (mode (if (pair? args)
@@ -325,7 +309,6 @@
                                                                      "-p" mode)
                                                                #:log-file (log-file log-file-loc))))
                   (apply constructor args)))))))
-
 
 (define secfs-mount-entry
   (file->package "secfs-mount" secfs-mount-guile))
@@ -385,7 +368,6 @@
                   (default '()))
   (desktop-link? home-flatpak-app-configuration-desktop-link?
                  (default #f)))
-
 
 (define (flatpak-app->shepherd-service config)
   (let* ((name          (home-flatpak-app-configuration-name config))

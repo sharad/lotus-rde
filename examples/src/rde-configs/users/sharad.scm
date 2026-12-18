@@ -771,6 +771,7 @@ fi
         ;; (feature-extra-profile)
         (feature-ssh-transient)
         (feature-gui-theme)
+        (feature-deskflow-service)
         (feature-xscreenshot-service)
         (feature-rclone-mount-gdrive-service
          #:rclone-gdrive-remote "sh4r4d-UNANNEX-TMP-Volatile"

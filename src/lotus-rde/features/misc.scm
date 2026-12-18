@@ -148,6 +148,7 @@
             feature-msteam
             feature-zoom
             feature-doc-publishing
+            feature-deskflow-service
             feature-bluetooth-autoconnect
             feature-power-monitor
             feature-git-annex-daemon
@@ -555,7 +556,7 @@
               keepassxc
               keepassxc-browser/icecat
               ;; barrier
-              deskflow
+              ;; deskflow
               git
               autossh))
 
@@ -953,64 +954,64 @@
           (respawn? #t)
           (one-shot? #f))
 
-         ;; 23 deskflow-server
-         (let ((cmd (file-append deskflow "/bin/deskflow-core"))
-               (mode "server")
-               (ip  "0.0.0.0")
-               (port "24800"))
-             (shepherd-service
-              (provision '(deskflow-server))
-              (auto-start? #f)
-              (start    #~(make-forkexec-constructor (list #$cmd #$mode "--no-daemon"
-                                                           ;; "--debug" "INFO"
-                                                           "--debug" "DEBUG1"
-                                                           "--name" (or (getenv "HOST") "host")
-                                                           "--enable-crypto"
-                                                           "--log" #$(log-file "deskflow-server")
-                                                           "--address" (string-append #$ip ":" #$port)
-                                                           "--config" (string-append (getenv "HOME") "/.config/Deskflow/deskflow-server.conf")
-                                                           "--tls-cert" (string-append (getenv "HOME") "/.config/Deskflow/tls/deskflow-server.pem"))
-                                                     #:create-session? #f
-                                                     #:log-file #$(log-file "deskflow-server")))
-              (stop     #~(make-kill-destructor))
-              (respawn? #f)
-              (respawn-delay 600)
-              (respawn-limit 1)
-              (requirement '(xawaken-session-down))))
+         ;; ;; 23 deskflow-server
+         ;; (let ((cmd (file-append deskflow "/bin/deskflow-core"))
+         ;;       (mode "server")
+         ;;       (ip  "0.0.0.0")
+         ;;       (port "24800"))
+         ;;     (shepherd-service
+         ;;      (provision '(deskflow-server))
+         ;;      (auto-start? #f)
+         ;;      (start    #~(make-forkexec-constructor (list #$cmd #$mode "--no-daemon"
+         ;;                                                   ;; "--debug" "INFO"
+         ;;                                                   "--debug" "DEBUG1"
+         ;;                                                   "--name" (or (getenv "HOST") "host")
+         ;;                                                   "--enable-crypto"
+         ;;                                                   "--log" #$(log-file "deskflow-server")
+         ;;                                                   "--address" (string-append #$ip ":" #$port)
+         ;;                                                   "--config" (string-append (getenv "HOME") "/.config/Deskflow/deskflow-server.conf")
+         ;;                                                   "--tls-cert" (string-append (getenv "HOME") "/.config/Deskflow/tls/deskflow-server.pem"))
+         ;;                                             #:create-session? #f
+         ;;                                             #:log-file #$(log-file "deskflow-server")))
+         ;;      (stop     #~(make-kill-destructor))
+         ;;      (respawn? #f)
+         ;;      (respawn-delay 600)
+         ;;      (respawn-limit 1)
+         ;;      (requirement '(xawaken-session-down))))
 
-         ;; 25 deskflow-client
-         (let ((cmd (file-append deskflow "/bin/deskflow-core"))
-               (mode "client")
-               (server  "deskflow-server-host")
-               (port "24800"))
-             (shepherd-service
-              (provision '(deskflow-client))
-              (auto-start? #f)
-              (start #~(lambda ( . args)
-                            (let* ((server (if (pair? args)
-                                               (car args)
-                                               #$server))
-                                   (log-file   #$log-file-gexp)
-                                   (log-file-loc (string-append "desklow-client" "-" #$server))
-                                   (constructor (make-forkexec-constructor (list #$cmd #$mode "-f"
-                                                                                 ;; "--debug" "INFO"
-                                                                                 "--debug" "DEBUG1"
-                                                                                 "--sync-language"
-                                                                                 "--name" (getenv "HOST")
-                                                                                 "--enable-crypto"
-                                                                                 "--log" (log-file log-file-loc)
-                                                                                 ;; "--address" (string-append ip ":" port)
-                                                                                 ;; "-c" (string-append (getenv "HOME") "/.config/Deskflow/deskflow-client.conf")
-                                                                                 "--tls-cert" (string-append (getenv "HOME") "/.config/Deskflow/tls/deskflow-client.pem")
-                                                                                 (string-append server ":" #$port))
-                                                                           #:create-session? #f
-                                                                           #:log-file (log-file log-file-loc))))
-                              (apply constructor args))))
-              (stop  #~(make-kill-destructor))
-              (respawn? #f)
-              (respawn-delay 600)
-              (respawn-limit 1)
-              (requirement '(xawaken-session-down))))
+         ;; ;; 25 deskflow-client
+         ;; (let ((cmd (file-append deskflow "/bin/deskflow-core"))
+         ;;       (mode "client")
+         ;;       (server  "deskflow-server-host")
+         ;;       (port "24800"))
+         ;;     (shepherd-service
+         ;;      (provision '(deskflow-client))
+         ;;      (auto-start? #f)
+         ;;      (start #~(lambda ( . args)
+         ;;                    (let* ((server (if (pair? args)
+         ;;                                       (car args)
+         ;;                                       #$server))
+         ;;                           (log-file   #$log-file-gexp)
+         ;;                           (log-file-loc (string-append "desklow-client" "-" #$server))
+         ;;                           (constructor (make-forkexec-constructor (list #$cmd #$mode "-f"
+         ;;                                                                         ;; "--debug" "INFO"
+         ;;                                                                         "--debug" "DEBUG1"
+         ;;                                                                         "--sync-language"
+         ;;                                                                         "--name" (getenv "HOST")
+         ;;                                                                         "--enable-crypto"
+         ;;                                                                         "--log" (log-file log-file-loc)
+         ;;                                                                         ;; "--address" (string-append ip ":" port)
+         ;;                                                                         ;; "-c" (string-append (getenv "HOME") "/.config/Deskflow/deskflow-client.conf")
+         ;;                                                                         "--tls-cert" (string-append (getenv "HOME") "/.config/Deskflow/tls/deskflow-client.pem")
+         ;;                                                                         (string-append server ":" #$port))
+         ;;                                                                   #:create-session? #f
+         ;;                                                                   #:log-file (log-file log-file-loc))))
+         ;;                      (apply constructor args))))
+         ;;      (stop  #~(make-kill-destructor))
+         ;;      (respawn? #f)
+         ;;      (respawn-delay 600)
+         ;;      (respawn-limit 1)
+         ;;      (requirement '(xawaken-session-down))))
 
          ;; 28 proxy-fclient
          (let ((cmd (file-append autossh "/bin/autossh"))
@@ -1086,8 +1087,8 @@
              (shepherd-pwr-applet (wmlogin))
              (shepherd-logind-applet (wmlogin))
              (shepherd-pasystray (wmlogin))
-             (shepherd-deskflow-server (xlogin xawaken-session))
-             (shepherd-deskflow-client deskflow-client)
+             ;; (shepherd-deskflow-server (xlogin xawaken-session))
+             ;; (shepherd-deskflow-client deskflow-client)
              (shepherd-proxy-fclient (xawaken-session))
              (shepherd-xdg-autostart (wmlogin))))
    (home-services-getter get-home-services)))
@@ -1274,7 +1275,8 @@
 
 
 (define* (feature-xscreenshot-service #:key
-                                      (flameshot flameshot))
+                                      (flameshot flameshot)
+                                      (shepherd-requirement '(xawaken-session-down)))
   (define* (get-home-services config)
     (list
      (simple-service
@@ -1299,7 +1301,7 @@
           (respawn? #f)
           (respawn-delay 600)
           (respawn-limit 1)
-          (requirement '(xawaken-session-down))))))))
+          (requirement shepherd-requirement)))))))
   (feature
    (values `((shepherd-flameshot shepherd-flameshot)))
    (name 'xscreenshot-service)
@@ -1314,7 +1316,8 @@
                                               (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
                                               (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
                                               (rclone-gdrive-mount-opts '("--vfs-cache-mode" "full"
-                                                                          "--dir-cache-time" "72h")))
+                                                                          "--dir-cache-time" "72h"))
+                                              (shepherd-requirement '(xawaken-session-down)))
   (define* (get-home-services config)
     (list
      (simple-service
@@ -1340,10 +1343,6 @@
                              (error "Mount point exists but is not a directory:"
                                     #$mount-point)
                              (mkdir-p #$mount-point)))
-                       ;; (display "CAN: ")
-                       ;; (display (canonicalize-path
-                       ;;           (string-append (getenv "HOME")
-                       ;;                          "/.config/rclone/rclone.conf")))
                        (let* ((rclone-config
                                (canonicalize-path
                                 (string-append (getenv "HOME")
@@ -1368,7 +1367,7 @@
           (respawn? #f)
           (respawn-delay 600)
           (respawn-limit 1)
-          (requirement '(xawaken-session-down))))))))
+          (requirement shepherd-requirement)))))))
   (feature
    (values `((shepherd-rclone-gdrive-mount shepherd-rclone-gdrive-mount)))
    (name 'rclone-mount-gdrive-service)
@@ -1439,8 +1438,38 @@
    (home-services-getter get-home-services)))
 
 
-(define (feature-bluetooth-autoconnect)
+(define* (feature-deskflow-service #:key
+                                   (server #f)
+                                   ;; (port "24800")
+                                   (requirement '(xawaken-session-down))
+                                   (provide '(xlogin xawaken-session)))
+  (define* (get-home-services config)
+    (list
+     (if server-ip
+         (service
+          deskflow-service-type
+          (deskflow-configuration
+           (type 'client)
+           (server server)
+           (port port)
+           (install-package? #f)
+           (requirement requirement)))
+         (service
+          deskflow-service-type
+          (deskflow-configuration
+           (type 'server)
+           (install-package? #t)
+           (requirement requirement))))))
+  (feature
+   (values `((,(if server
+                   'shepherd-deskflow-client
+                   shepherd-deskflow-server)
+              ,provide)))
+   (name shepherd-deskflow)
+   (home-services-getter get-home-services)))
+
 
+(define (feature-bluetooth-autoconnect)
   (define (get-home-services config)
     home-bluetooth-autoconnect-service)
 
@@ -1498,13 +1527,19 @@
 
   (define (get-home-services config)
     (list
-
+     ;; Theme packages
      (simple-service
       'lotus-gui-theme-packages
       home-profile-service-type
       (list
        (specification->package "gnome-themes-extra")
        (specification->package "adwaita-icon-theme")))
+     ;; GTK environment
+     (simple-service
+      'gtk-theme-environment
+      home-environment-variables-service-type
+      '(("GTK_DATA_PREFIX" . "$HOME/.guix-home/profile")
+        ("GTK_PATH" . "$HOME/.guix-home/profile/lib/gtk-2.0")))
      ;; GTK 2
      (simple-service 'gtk2-theme
                      home-files-service-type
