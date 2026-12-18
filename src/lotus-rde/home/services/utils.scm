@@ -42,6 +42,7 @@
   #:use-module (gnu packages haskell-apps)
   #:use-module (gnu packages ssh)
   #:use-module (gnu packages gnupg)
+  #:use-module (gnu packages hardware)
   #:use-module (rde serializers yaml)
   #:use-module (lotus-rde lib utils)
   #:use-module (gnu home services)

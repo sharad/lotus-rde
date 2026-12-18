@@ -52,6 +52,7 @@
   #:use-module (gnu packages version-control)
   #:use-module (gnu packages browser-extensions)
   #:use-module (gnu packages sync)
+  ;; #:use-module (gnu packages hardware)
   #:use-module (rde packages)
 
   #:use-module (srfi srfi-1)
