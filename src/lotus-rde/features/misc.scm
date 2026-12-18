@@ -1318,7 +1318,8 @@
                                               (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
                                               (rclone-gdrive-mount-opts '("--vfs-cache-mode" "full"
                                                                           "--dir-cache-time" "72h"))
-                                              (shepherd-requirement '(xawaken-session-down)))
+                                              (shepherd-requirement '(xawaken-session-down))
+                                              (shepherd-provide '()))
   (define* (get-home-services config)
     (list
      (simple-service
@@ -1370,7 +1371,7 @@
           (respawn-limit 1)
           (requirement shepherd-requirement)))))))
   (feature
-   (values `((shepherd-rclone-gdrive-mount shepherd-rclone-gdrive-mount)))
+   (values `((shepherd-rclone-gdrive-mount shepherd-provide)))
    (name 'rclone-mount-gdrive-service)
    (home-services-getter get-home-services)))
 
