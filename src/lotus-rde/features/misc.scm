@@ -1445,7 +1445,7 @@
                                    (provide '(xlogin xawaken-session)))
   (define* (get-home-services config)
     (list
-     (if server-ip
+     (if server
          (service
           deskflow-service-type
           (deskflow-configuration
