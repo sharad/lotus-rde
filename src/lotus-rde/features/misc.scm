@@ -1369,7 +1369,8 @@
           (respawn? #f)
           (respawn-delay 600)
           (respawn-limit 1)
-          (requirement shepherd-requirement)))))))
+          (requirement (append '(shepherd-keepassxc)
+                               shepherd-requirement))))))))
   (feature
    (values `((shepherd-rclone-gdrive-mount shepherd-provide)))
    (name 'rclone-mount-gdrive-service)
