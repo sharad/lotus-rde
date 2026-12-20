@@ -775,7 +775,7 @@ fi
         (feature-xscreenshot-service)
         (feature-rclone-mount-gdrive-service
          #:rclone-gdrive-remote "sh4r4d-UNANNEX-TMP-Volatile"
-         #:rclone-mount-point (string-append (getenv "HOME") "/mnt/gdrive")
+         #:rclone-mount-point (string-append (getenv "HOME") "/.local/run/mp/net/google/drive/" "sh4r4d/UNANNEX/TMP/Volatile")
          #:secret-key-value '("rclone-config" "rclone-config"))
         ;; (feature-ai-agent)
         (feature-lotus-music)))

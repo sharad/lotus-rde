@@ -1319,7 +1319,7 @@
                                               (rclone-gdrive-mount-opts '("--vfs-cache-mode" "full"
                                                                           "--dir-cache-time" "72h"))
                                               (shepherd-requirement '(xawaken-session-down))
-                                              (shepherd-provide '()))
+                                              (shepherd-provide '(xawaken-session)))
   (define* (get-home-services config)
     (list
      (simple-service
@@ -1337,7 +1337,7 @@
              (mount-opts rclone-gdrive-mount-opts))
          (shepherd-service
           (provision '(rclone-gdrive-mount))
-          (auto-start? #t)
+          (auto-start? #f)
           (start #~(lambda ( . args)
                        ;; Create mount point directory if it doesn't exist
                        (unless (file-is-directory? #$mount-point)

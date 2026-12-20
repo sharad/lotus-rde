@@ -283,7 +283,7 @@
         (volname (home-secfs-volume-configuration-volname config))
         (mode    (home-secfs-volume-configuration-mode config))
         (sym     (string->symbol (string-append "secfs-" volname)))
-        (base    (string-append home "/.secfs/")) ;; "/.repos/git/main/resource/userorg/main/readwrite/private/user/secretcryptfs/"
+        (base    (string-append home "/.local/run/mp/secfs/")) ;; "/.repos/git/main/resource/userorg/main/readwrite/private/user/secretcryptfs/"
         (dev     (string-append base "enc/volumes/" volname "/secret"))
         (mp      (string-append base "noenc/mountpoints/" volname))
         (cmd     (string-append home "/.bin/secfs-mount"))
