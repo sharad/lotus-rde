@@ -1174,6 +1174,7 @@
                                   kpkey
                                   ssh-add
                                   keepassxc
+                                  rclone-gdrive-mount
                                   awaken-session
                                   xdelayed-login-session-down)) ;todo
           (xdelayed-requirements '(xawaken-session
