@@ -125,9 +125,9 @@
         (add-hook 'after-save-hook (lambda () (copyright-update nil nil))))
       #:elisp-packages
       (append
-       (list
+       (list)
         ;; (@ (rde packages emacs-xyz) emacs-corfu-candidate-overlay)
-        )
+        
        (strings->packages
         ;; "emacs-dirvish"
         "emacs-elixir-mode"
@@ -351,13 +351,13 @@ if [ -f $GUIX_PROFILE/etc/profile ]; then source $GUIX_PROFILE/etc/profile; fi
   (feature-custom-services
    #:feature-name-prefix 'sharad
    #:home-services
-   (list home-extra-packages-service
+   (list home-extra-packages-service)))
          ;; sway-extra-config-service
          ;; ssh-extra-config-service
          ;; i2pd-add-ilita-irc-service
          ;; rde-guix-add-to-shell-profile-service
          ;; mpv-add-user-settings-service
-         )))
+         
 
 ;;; User-specific features with personal preferences
 
@@ -424,14 +424,14 @@ if [ -f $GUIX_PROFILE/etc/profile ]; then source $GUIX_PROFILE/etc/profile; fi
     (feature-kernel
      #:kernel-arguments '("snd_hda_intel.dmic_detect=0")
      #:firmware (list example-firmware))
-    (feature-swaylock
+    (feature-swaylock)
      ;; swaylock-effects often crashes with red screen
      ;; #:swaylock (@ (gnu packages wm) swaylock-effects)
      ;; The blur on lock screen is not privacy-friendly.
      ;; #:extra-config '((screenshots)
      ;;                  (effect-blur . 7x5)
      ;;                  (clock))
-     )
+     
     (feature-xdg
      #:xdg-user-directories-configuration
      (home-xdg-user-directories-configuration
@@ -539,13 +539,13 @@ if [ -f $GUIX_PROFILE/etc/profile ]; then source $GUIX_PROFILE/etc/profile; fi
             comment-start)
         (if (string-suffix-p " " comment-start) "" " ")
         "TODO"  ": [" user-full-name ", "
-        (format-time-string "%Y-%m-%d") "] ")
+        (format-time-string "%Y-%m-%d") "] ")))
        ;; TODO: Move to feature-guix
        ;; ,((@ (rde gexp) slurp-file-like)
        ;;   (file-append ((@ (guix packages) package-source)
        ;;                 (@ (gnu packages package-management) guix))
        ;;                "/etc/snippets/tempel/text-mode"))
-       ))
+       
     (feature-emacs-time)
     (feature-emacs-spelling
      #:spelling-program (@ (gnu packages hunspell) hunspell)
@@ -683,7 +683,7 @@ subject:/home:/) and tag:new}\"'"
 (define-public %sharad-features
   ;; all-features-with-custom-kernel-and-substitutes
   (list (feature-additional-services)
-        (feature-base-packages #:home-packages (list ))
+        (feature-base-packages #:home-packages (list))
 
 
         (feature-custom-services
@@ -718,8 +718,8 @@ then
     lotus_run_profiles_with_loc profile login
 fi
 
-"
-                                     ))))
+"))))
+                                     
 
         (if #f
             (feature-user-info #:user-name "s"
@@ -773,9 +773,9 @@ fi
         (feature-gui-theme)
         (feature-deskflow-service)
         (feature-xscreenshot-service)
-        (feature-rclone-mount-gdrive-service
+        (feature-rclone-gdrive-service
          #:rclone-gdrive-remote "sh4r4d-UNANNEX-TMP-Volatile"
-         #:rclone-mount-point (string-append (getenv "HOME") "/.local/run/mp/net/google/drive/" "sh4r4d/UNANNEX/TMP/Volatile")
+         #:rclone-mount-point (string-append (getenv "HOME") "/.local/run/mp/net/google/drive/" "sh4r4d/UNANNEX/TMPVolatile")
          #:secret-key-value '("rclone-config" "rclone-config"))
         ;; (feature-ai-agent)
         (feature-lotus-music)))

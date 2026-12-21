@@ -145,7 +145,7 @@
             feature-lotus-nox-group-services
             feature-lotus-x-group-services
             feature-xscreenshot-service
-            feature-rclone-mount-gdrive-service
+            feature-rclone-gdrive-service
             feature-msteam
             feature-zoom
             feature-doc-publishing
@@ -1310,17 +1310,17 @@
    (home-services-getter get-home-services)))
 
 
-(define* (feature-rclone-mount-gdrive-service #:key
-                                              (rclone rclone)
-                                              (libsecret libsecret)
-                                              (secret-key-value '("key" "value"))
-                                              (rclone-gdrive-remote "gdrive")
-                                              (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
-                                              (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
-                                              (rclone-gdrive-mount-opts '("--vfs-cache-mode" "full"
-                                                                          "--dir-cache-time" "72h"))
-                                              (shepherd-requirement '(xawaken-session-down))
-                                              (shepherd-provide '(xawaken-session)))
+(define* (feature-rclone-gdrive-service #:key
+                                        (rclone rclone)
+                                        (libsecret libsecret)
+                                        (secret-key-value '("key" "value"))
+                                        (rclone-gdrive-remote "gdrive")
+                                        (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
+                                        (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
+                                        (rclone-gdrive-mount-opts '("--vfs-cache-mode" "full"
+                                                                    "--dir-cache-time" "72h"))
+                                        (shepherd-requirement '(xawaken-session-down))
+                                        (shepherd-provide '(xawaken-session)))
   (define* (get-home-services config)
     (list
      (simple-service
@@ -1374,7 +1374,7 @@
                                shepherd-requirement))))))))
   (feature
    (values `((shepherd-rclone-gdrive-mount shepherd-provide)))
-   (name 'rclone-mount-gdrive-service)
+   (name 'rclone-gdrive-service)
    (home-services-getter get-home-services)))
 
 
