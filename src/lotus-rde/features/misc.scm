@@ -145,7 +145,7 @@
             feature-lotus-nox-group-services
             feature-lotus-x-group-services
             feature-xscreenshot-service
-            feature-rclone-gdrive-service
+            feature-rclone-gdfs-service
             feature-msteam
             feature-zoom
             feature-doc-publishing
@@ -1174,7 +1174,7 @@
                                   kpkey
                                   ssh-add
                                   keepassxc
-                                  rclone-gdrive-mount
+                                  rclone-gdfs
                                   awaken-session
                                   xdelayed-login-session-down)) ;todo
           (xdelayed-requirements '(xawaken-session
@@ -1310,14 +1310,14 @@
    (home-services-getter get-home-services)))
 
 
-(define* (feature-rclone-gdrive-service #:key
+(define* (feature-rclone-gdfs-service #:key
                                         (rclone rclone)
                                         (libsecret libsecret)
                                         (secret-key-value '("key" "value"))
-                                        (rclone-gdrive-remote "gdrive")
+                                        (rclone-gdfs-remote "gdrive")
                                         (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
                                         (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
-                                        (rclone-gdrive-mount-opts '("--vfs-cache-mode" "full"
+                                        (rclone-gdfs-opts '("--vfs-cache-mode" "full"
                                                                     "--dir-cache-time" "72h"))
                                         (shepherd-requirement '()) ;xawaken-session-down
                                         (shepherd-provide '())) ; xawaken-session
@@ -1328,16 +1328,16 @@
       home-profile-service-type
       (list rclone))
      (simple-service
-      'rclone-gdrive-services
+      'rclone-gdfs-services
       home-shepherd-service-type
       (list
        (let ((cmd (file-append rclone "/bin/rclone"))
-             (remote rclone-gdrive-remote)
+             (remote rclone-gdfs-remote)
              (mount-point rclone-mount-point)
              (cache-dir rclone-cache-dir)
-             (mount-opts rclone-gdrive-mount-opts))
+             (mount-opts rclone-gdfs-opts))
          (shepherd-service
-          (provision '(rclone-gdrive-mount))
+          (provision '(rclone-gdfs))
           (auto-start? #f)
           (start #~(lambda ( . args)
                        ;; Create mount point directory if it doesn't exist
@@ -1364,7 +1364,7 @@
                                                                             #$@mount-opts)
                                                                             #:create-session? #f
                                                                             #:environment-variables environment
-                                                                            #:log-file #$(log-file "rclone-gdrive-mount"))))
+                                                                            #:log-file #$(log-file "rclone-gdfs"))))
                          (apply constructor args))))
           (stop  #~(make-kill-destructor))
           (respawn? #f)
@@ -1373,8 +1373,8 @@
           (requirement (append '(keepassxc)
                                shepherd-requirement))))))))
   (feature
-   (values `((shepherd-rclone-gdrive-mount shepherd-provide)))
-   (name 'rclone-gdrive-service)
+   (values `((shepherd-rclone-gdfs shepherd-provide)))
+   (name 'rclone-gdfs-service)
    (home-services-getter get-home-services)))
 
 

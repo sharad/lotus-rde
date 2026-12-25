@@ -127,7 +127,7 @@
       (append
        (list)
         ;; (@ (rde packages emacs-xyz) emacs-corfu-candidate-overlay)
-        
+
        (strings->packages
         ;; "emacs-dirvish"
         "emacs-elixir-mode"
@@ -357,7 +357,7 @@ if [ -f $GUIX_PROFILE/etc/profile ]; then source $GUIX_PROFILE/etc/profile; fi
          ;; i2pd-add-ilita-irc-service
          ;; rde-guix-add-to-shell-profile-service
          ;; mpv-add-user-settings-service
-         
+
 
 ;;; User-specific features with personal preferences
 
@@ -431,7 +431,7 @@ if [ -f $GUIX_PROFILE/etc/profile ]; then source $GUIX_PROFILE/etc/profile; fi
      ;; #:extra-config '((screenshots)
      ;;                  (effect-blur . 7x5)
      ;;                  (clock))
-     
+
     (feature-xdg
      #:xdg-user-directories-configuration
      (home-xdg-user-directories-configuration
@@ -545,7 +545,7 @@ if [ -f $GUIX_PROFILE/etc/profile ]; then source $GUIX_PROFILE/etc/profile; fi
        ;;   (file-append ((@ (guix packages) package-source)
        ;;                 (@ (gnu packages package-management) guix))
        ;;                "/etc/snippets/tempel/text-mode"))
-       
+
     (feature-emacs-time)
     (feature-emacs-spelling
      #:spelling-program (@ (gnu packages hunspell) hunspell)
@@ -719,7 +719,7 @@ then
 fi
 
 "))))
-                                     
+
 
         (if #f
             (feature-user-info #:user-name "s"
@@ -773,12 +773,10 @@ fi
         (feature-gui-theme)
         (feature-deskflow-service)
         (feature-xscreenshot-service)
-        (feature-rclone-gdrive-service
-         #:rclone-gdrive-remote "sh4r4d-UNANNEX-TMP-Volatile"
+        (feature-rclone-gdfs-service
+         #:rclone-gdfs-remote "sh4r4d-UNANNEX-TMP-Volatile"
          #:rclone-mount-point (string-append (getenv "HOME") "/.local/run/mp/net/google/drive/" "sh4r4d/UNANNEX/TMPVolatile")
          #:secret-key-value '("rclone-config" "rclone-config"))
         ;; (feature-ai-agent)
         (feature-lotus-music)))
 
-
-
