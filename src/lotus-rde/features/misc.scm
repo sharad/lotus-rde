@@ -156,7 +156,8 @@
             feature-ssh-transient
             feature-extra-profile
             feature-gui-theme
-            feature-ai-agent))
+            ;; feature-ai-agent
+            feature-imapcacheproxy-service))
 
 (define* (feature-lotus-nox-services
           #:key
@@ -1311,16 +1312,16 @@
 
 
 (define* (feature-rclone-gdfs-service #:key
-                                        (rclone rclone)
-                                        (libsecret libsecret)
-                                        (secret-key-value '("key" "value"))
-                                        (rclone-gdfs-remote "gdrive")
-                                        (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
-                                        (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
-                                        (rclone-gdfs-opts '("--vfs-cache-mode" "full"
-                                                                    "--dir-cache-time" "72h"))
-                                        (shepherd-requirement '()) ;xawaken-session-down
-                                        (shepherd-provide '())) ; xawaken-session
+                                      (rclone rclone)
+                                      (libsecret libsecret)
+                                      (secret-key-value '("key" "value"))
+                                      (rclone-gdfs-remote "gdrive")
+                                      (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
+                                      (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
+                                      (rclone-gdfs-opts '("--vfs-cache-mode" "full"
+                                                          "--dir-cache-time" "72h"))
+                                      (shepherd-requirement '()) ;xawaken-session-down
+                                      (shepherd-provide '())) ; xawaken-session
   (define* (get-home-services config)
     (list
      (simple-service
@@ -1612,6 +1613,40 @@
    (system-services-getter get-system-services)))
 
 
+(define* (feature-imapcacheproxy-service #:key
+                                         (rust-imapcacheproxy rust-imapcacheproxy)
+                                         (database-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/"))
+                                         (shepherd-requirement '()) ;xawaken-session-down
+                                         (shepherd-provide '())) ; xawaken-session
+  (define* (get-home-services config)
+    (list
+     (simple-service
+      'lotus-shepherd-imapcacheproxy-packages
+      home-profile-service-type
+      (list rust-imapcacheproxy))
+     (simple-service
+      'imapcacheproxy
+      home-shepherd-service-type
+      (list
+       (let ((cmd (file-append rust-imapcacheproxy "/bin/imapcacheproxy"))
+             (database-path database-path))
+         (shepherd-service
+          (provision '(imapcacheproxy))
+          (auto-start? #f)
+          (start #~(make-forkexec-constructor (list #$cmd "server" "run"
+                                                    "--database-path" #$database-path)
+                                              #:create-session? #f
+                                              #:log-file #$(log-file "imapcacheproxy")))
+          (stop  #~(make-kill-destructor))
+          (respawn? #f)
+          (respawn-delay 600)
+          (respawn-limit 1)
+          (requirement (append shepherd-requirement))))))))
+  (feature
+   (values `((shepherd-rclone-gdfs shepherd-provide)))
+   (name 'rclone-gdfs-service)
+   (home-services-getter get-home-services)))
+
 ;; (define* (feature-ai-agent #:key
 ;;                            (node-openclaw node-openclaw-fixed))
 ;;   (define (get-home-services config)

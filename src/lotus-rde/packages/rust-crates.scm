@@ -4542,7 +4542,7 @@
                   rust-zvariant-derive-5.13.1
                   rust-zvariant-utils-2.1.0
                   rust-zvariant-utils-3.5.0))
- (rust-imacacheproxy =>
+ (rust-imapcacheproxy =>
                      (list rust-abnf-core-0.6.1
                            rust-accesskit-0.25.2
                            rust-adler2-2.0.1

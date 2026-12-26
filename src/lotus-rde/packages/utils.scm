@@ -1748,11 +1748,13 @@ unavailable."
         (base32 "0ldqy799479r59qg97y4bcsscq3q533f4cn3rg2didm6vynncnp3"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
-                    (list python-3)))
+                    (list python-3 sqlite)))
+    (native-inputs
+     (list nss-certs))
     (home-page "https://github.com/sharad/rust-imapcacheproxy")
-    (synopsis "Small Rust .htaccess web server")
+    (synopsis "Small Rust IMAP Cache proxy.")
     (description
-     "Modular Rust HTTP server with .htaccess support, reverse proxy, TLS, and directory indexing.")
+     "Modular Rust IMAP Cache proxy.")
     (license license:gpl3+)))
 
 (define-public rust-mpd
@@ -2005,3 +2007,73 @@ It generates C source and header files from GOB source files.")
       (license license:gpl2))))
 
 
+
+
+;; https://chatgpt.com/g/g-p-6a0c475ce26481918489971e3be6f66d-guix/c/6aa40c09-d820-83ee-bc9a-dda44849d98f
+(define-public python-hermes-agent
+  (package
+    (name "python-hermes-agent")
+    (version "0.21.1")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append
+             "https://github.com/NousResearch/hermes-agent/archive/refs/tags/v"
+             version ".tar.gz"))
+       (sha256
+        (base32 "..."))))
+    (build-system pyproject-build-system)
+
+    (arguments
+     (list
+      #:tests? #f))
+
+    (native-inputs
+     (list
+      python-setuptools))
+
+    (propagated-inputs
+     (list
+      python-openai
+      python-certifi
+      python-python-dotenv
+      python-fire
+      python-httpx
+      python-rich
+      python-tenacity
+      python-pyyaml
+      python-ruamel.yaml
+      python-jinja2
+      python-pydantic
+      python-prompt-toolkit
+      python-croniter
+      python-snowballstemmer
+      python-packaging
+      python-markdown
+      python-pyjwt
+      python-cryptography
+      python-urllib3
+      python-psutil
+      python-websockets
+      python-pathspec
+      python-fastapi
+      python-uvicorn
+      python-python-multipart
+      python-ptyprocess
+      python-pillow))
+
+    (inputs
+     (list
+      ffmpeg
+      git
+      openssh
+      ripgrep))
+
+    (home-page "https://github.com/NousResearch/hermes-agent")
+    (synopsis "AI agent with advanced tool-calling capabilities")
+    (description
+     "Hermes Agent is an AI agent with tool calling, persistent memory,
+skills, and multiple provider integrations.")
+    (license license:expat)))
+
+
