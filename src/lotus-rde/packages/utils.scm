@@ -1764,6 +1764,29 @@ unavailable."
      "Modular Rust IMAP Cache proxy.")
     (license license:gpl3+)))
 
+(define-public rust-hdmaster
+  (package
+    (name "rust-hdmaster")
+    (version "v0.1.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/factory786/rust-hdmaster")
+             (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"))))
+    (build-system cargo-build-system)
+    (inputs (append (lotus-cargo-inputs 'rust-hdmaster)
+                    (list python-3)))
+
+    (home-page "https://github.com/sharad/rust-hdmaster")
+    (synopsis "Small Rust Hdmaster.")
+    (description
+     "Modular Rust Hdmaster.")
+    (license license:gpl3+)))
+
 (define-public rust-mpd
   (package
     (name "rust-mpd")

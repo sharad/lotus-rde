@@ -157,7 +157,8 @@
             feature-extra-profile
             feature-gui-theme
             ;; feature-ai-agent
-            feature-imapcacheproxy-service))
+            feature-imapcacheproxy-service
+            feature-hdmaster-service))
 
 (define* (feature-lotus-nox-services
           #:key
@@ -1647,6 +1648,42 @@
    (name 'rclone-gdfs-service)
    (home-services-getter get-home-services)))
 
+
+(define* (feature-hdmaster-service #:key
+                                         (rust-hdmaster rust-hdmaster)
+                                         (database-path (string-append (getenv "HOME") "/.cache/hdmaster/"))
+                                         (shepherd-requirement '()) ;xawaken-session-down
+                                         (shepherd-provide '())) ; xawaken-session
+  (define* (get-home-services config)
+    (list
+     (simple-service
+      'lotus-shepherd-hdmaster-packages
+      home-profile-service-type
+      (list rust-hdmaster))
+     (simple-service
+      'hdmaster
+      home-shepherd-service-type
+      (list
+       (let ((cmd (file-append rust-hdmaster "/bin/hdmaster"))
+             (database-path database-path))
+         (shepherd-service
+          (provision '(hdmaster))
+          (auto-start? #f)
+          (start #~(make-forkexec-constructor (list #$cmd "fuse" "run"
+                                                    "--database-path" #$database-path)
+                                              #:create-session? #f
+                                              #:log-file #$(log-file "hdmaster")))
+          (stop  #~(make-kill-destructor))
+          (respawn? #f)
+          (respawn-delay 600)
+          (respawn-limit 1)
+          (requirement (append shepherd-requirement))))))))
+  (feature
+   (values `((shepherd-rclone-gdfs shepherd-provide)))
+   (name 'rclone-gdfs-service)
+   (home-services-getter get-home-services)))
+
+
 ;; (define* (feature-ai-agent #:key
 ;;                            (node-openclaw node-openclaw-fixed))
 ;;   (define (get-home-services config)
