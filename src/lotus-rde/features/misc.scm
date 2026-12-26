@@ -1669,7 +1669,7 @@
          (shepherd-service
           (provision '(hdmaster))
           (auto-start? #f)
-          (start #~(make-forkexec-constructor (list #$cmd "fuse" "run"
+          (start #~(make-forkexec-constructor (list #$cmd "fuse" "run" ;--backing cryfs --source "/tmp/vault"  --mountpoint "/tmp/cryfs-mnt"
                                                     "--database-path" #$database-path)
                                               #:create-session? #f
                                               #:log-file #$(log-file "hdmaster")))
