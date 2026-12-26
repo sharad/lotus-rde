@@ -779,6 +779,6 @@ fi
          #:secret-key-value '("rclone-config" "rclone-config"))
         ;; (feature-ai-agent)
         (feature-imapcacheproxy-service)
-        (feature-hdmaster-service)
+        ;; (feature-hdmaster-service)
         (feature-lotus-music)))
 

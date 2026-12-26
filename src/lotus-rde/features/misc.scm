@@ -1644,7 +1644,7 @@
           (respawn-limit 1)
           (requirement (append shepherd-requirement))))))))
   (feature
-   (values `((shepherd-rclone-gdfs shepherd-provide)))
+   (values `((shepherd-imapcacheproxy shepherd-provide)))
    (name 'rclone-gdfs-service)
    (home-services-getter get-home-services)))
 
@@ -1679,7 +1679,7 @@
           (respawn-limit 1)
           (requirement (append shepherd-requirement))))))))
   (feature
-   (values `((shepherd-rclone-gdfs shepherd-provide)))
+   (values `((shepherd-hdmaster shepherd-provide)))
    (name 'rclone-gdfs-service)
    (home-services-getter get-home-services)))
 
