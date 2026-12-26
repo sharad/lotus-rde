@@ -36,6 +36,7 @@
   #:use-module (guix build-system cargo)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (guix gexp)
+  #:use-module (guix ui)
   #:use-module (guix utils)
   #:use-module (ice-9 match)
   #:use-module (gnu packages autotools)
@@ -1731,6 +1732,28 @@ unavailable."
    (description
     "Modular Rust HTTP server with .htaccess support, reverse proxy, TLS, and directory indexing.")
    (license license:gpl3+)))
+
+(define-public rust-imapcacheproxy
+  (package
+    (name "rust-imapcacheproxy")
+    (version "v0.1.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/factory786/rust-imapcacheproxy")
+             (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0ldqy799479r59qg97y4bcsscq3q533f4cn3rg2didm6vynncnp3"))))
+    (build-system cargo-build-system)
+    (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
+                    (list python-3)))
+    (home-page "https://github.com/sharad/rust-imapcacheproxy")
+    (synopsis "Small Rust .htaccess web server")
+    (description
+     "Modular Rust HTTP server with .htaccess support, reverse proxy, TLS, and directory indexing.")
+    (license license:gpl3+)))
 
 (define-public rust-mpd
   (package
