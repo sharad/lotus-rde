@@ -1745,7 +1745,7 @@ unavailable."
              (commit version)))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "0ldqy799479r59qg97y4bcsscq3q533f4cn3rg2didm6vynncnp3"))))
+        (base32 "1qpl1g56w6dz0mwvfc8qljlbbp7lxkv0bqsq3fwhpka14g5siaj2"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
                     (list python-3 sqlite)))
