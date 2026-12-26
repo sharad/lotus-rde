@@ -1745,12 +1745,19 @@ unavailable."
              (commit version)))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1qpl1g56w6dz0mwvfc8qljlbbp7lxkv0bqsq3fwhpka14g5siaj2"))))
+        (base32 "0mgrslv5xgnxakm1hx5pyzrlwxij8z463z2w937mljckf1wmg6bv"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
                     (list python-3 sqlite)))
     (native-inputs
      (list nss-certs))
+    (arguments
+     (list
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-before 'check 'short-tmpdir
+            (lambda _
+              (setenv "TMPDIR" "/tmp"))))))
     (home-page "https://github.com/sharad/rust-imapcacheproxy")
     (synopsis "Small Rust IMAP Cache proxy.")
     (description
