@@ -1776,7 +1776,7 @@ unavailable."
              (commit version)))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"))))
+        (base32 "0ml7yrdx6fds7kfjwnpzaipms5c98jlsn6l14nwi58z3lj7ikwma"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-hdmaster)
                     (list python-3)))
