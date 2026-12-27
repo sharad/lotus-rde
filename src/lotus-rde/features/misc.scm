@@ -1672,8 +1672,7 @@
       'hdmaster-fuse
       home-shepherd-service-type
       (list
-       (let ((cmd (file-append rust-hdmaster "/bin/hdmaster-fuse"))
-             (database-path database-path))
+       (let ((cmd (file-append rust-hdmaster "/bin/hdmaster-fuse")))
          (shepherd-service
           (provision '(hdmaster-fuse))
           (auto-start? #f)
