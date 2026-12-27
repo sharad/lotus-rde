@@ -1646,7 +1646,7 @@
                                                     "--database-path" #$database-path
                                                     "--storage-path" #$storage-path)
                                               #:create-session? #f
-                                              #:environment-variables environment
+                                              #:environment-variables #$environment
                                               #:log-file #$(log-file "imapcacheproxy")))
           (stop  #~(make-kill-destructor))
           (respawn? #f)
