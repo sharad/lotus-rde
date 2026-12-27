@@ -1616,6 +1616,8 @@
 
 (define* (feature-imapcacheproxy-service #:key
                                          (rust-imapcacheproxy rust-imapcacheproxy)
+                                         (user "alice")
+                                         (password "alice")
                                          (database-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/imapcacheproxy.db"))
                                          (storage-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/messages"))
                                          (shepherd-requirement '()) ;xawaken-session-down
@@ -1631,7 +1633,12 @@
       home-shepherd-service-type
       (list
        (let ((cmd (file-append rust-imapcacheproxy "/bin/imapcacheproxy"))
-             (database-path database-path))
+             (environment
+              (append
+               (list
+                (string-append "IMAPCACHEPROXY_LOCAL_USER=" user)
+                (string-append "IMAPCACHEPROXY_LOCAL_PASSWORD=" password))
+               (environ))))
          (shepherd-service
           (provision '(imapcacheproxy))
           (auto-start? #f)
@@ -1639,6 +1646,7 @@
                                                     "--database-path" #$database-path
                                                     "--storage-path" #$storage-path)
                                               #:create-session? #f
+                                              #:environment-variables environment
                                               #:log-file #$(log-file "imapcacheproxy")))
           (stop  #~(make-kill-destructor))
           (respawn? #f)
