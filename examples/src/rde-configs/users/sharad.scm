@@ -779,7 +779,7 @@ fi
          #:secret-key-value '("rclone-config" "rclone-config"))
         ;; (feature-ai-agent)
         (feature-imapcacheproxy-service)
-        (feature-hdmaster-service
+        (feature-hdmaster-fuse-service
          #:source (string-append (getenv "HOME") "/.local/run/source/hdmaster/")
          #:mountpoint (string-append (getenv "HOME") "/.local/run/mp/hdmaster/"))
         (feature-lotus-music)))

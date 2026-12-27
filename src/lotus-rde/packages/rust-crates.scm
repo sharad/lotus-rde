@@ -6384,7 +6384,7 @@
                             rust-zruntime-0.2.5
                             rust-zune-core-0.5.5
                             rust-zune-jpeg-0.5.17))
- (rust-mpd =>
+ (rust-mpd-source =>
            (list rust-bitflags-2.13.1
                  rust-bufstream-0.1.4
                  rust-byteorder-1.5.0

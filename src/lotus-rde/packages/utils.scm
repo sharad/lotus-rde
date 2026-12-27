@@ -1807,8 +1807,10 @@ unavailable."
     (build-system cargo-build-system)
     (arguments
      (list
+      ;; #:install-source? #f
       #:phases
       #~(modify-phases %standard-phases
+          (delete 'package)
           (add-after 'unpack 'use-guix-cryfs
             (lambda* (#:key inputs #:allow-other-keys)
               (let* ((cryfs (assoc-ref inputs "rust-cryfs-source"))
@@ -2023,7 +2025,7 @@ unavailable."
             sqlite
             rust-mpd-source)
       (lotus-cargo-inputs 'euphonica)
-      (lotus-cargo-inputs 'rust-mpd)))
+      (lotus-cargo-inputs 'rust-mpd-source)))
 
     (home-page "https://github.com/htkhiem/euphonica")
     (synopsis

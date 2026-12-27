@@ -1319,7 +1319,7 @@
                                       (gdfs-remote "gdrive")
                                       (mountpoint (string-append (getenv "HOME") "/gdrive"))
                                       (cachedir   (string-append (getenv "HOME") "/.cache/rclone"))
-                                      (moiunt-opts '("--vfs-cache-mode" "full"
+                                      (mount-opts '("--vfs-cache-mode" "full"
                                                           "--dir-cache-time" "72h"))
                                       (shepherd-requirement '()) ;xawaken-session-down
                                       (shepherd-provide '())) ; xawaken-session
