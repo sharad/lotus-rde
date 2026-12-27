@@ -1632,22 +1632,22 @@
       'imapcacheproxy
       home-shepherd-service-type
       (list
-       (let ((cmd (file-append rust-imapcacheproxy "/bin/imapcacheproxy"))
-             (environment
-              (append
-               (list
-                (string-append "IMAPCACHEPROXY_LOCAL_USER=" user)
-                (string-append "IMAPCACHEPROXY_LOCAL_PASSWORD=" password))
-               (environ))))
+       (let ((cmd (file-append rust-imapcacheproxy "/bin/imapcacheproxy")))
          (shepherd-service
           (provision '(imapcacheproxy))
           (auto-start? #f)
-          (start #~(make-forkexec-constructor (list #$cmd "server" "run"
+          (start #~(let ((environment
+                          (append
+                           (list
+                            (string-append "IMAPCACHEPROXY_LOCAL_USER=" #$user)
+                            (string-append "IMAPCACHEPROXY_LOCAL_PASSWORD=" #$password))
+                           (environ))))
+                    (make-forkexec-constructor (list #$cmd "server" "run"
                                                     "--database-path" #$database-path
                                                     "--storage-path" #$storage-path)
                                               #:create-session? #f
-                                              #:environment-variables #$environment
-                                              #:log-file #$(log-file "imapcacheproxy")))
+                                              #:environment-variables environment
+                                              #:log-file #$(log-file "imapcacheproxy"))))
           (stop  #~(make-kill-destructor))
           (respawn? #f)
           (respawn-delay 600)
