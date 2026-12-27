@@ -158,7 +158,7 @@
             feature-gui-theme
             ;; feature-ai-agent
             feature-imapcacheproxy-service
-            feature-hdmaster-service))
+            feature-hdmaster-fuse-service))
 
 (define* (feature-lotus-nox-services
           #:key
@@ -1616,7 +1616,8 @@
 
 (define* (feature-imapcacheproxy-service #:key
                                          (rust-imapcacheproxy rust-imapcacheproxy)
-                                         (database-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/"))
+                                         (database-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/imapcacheproxy.db"))
+                                         (storage-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/messages"))
                                          (shepherd-requirement '()) ;xawaken-session-down
                                          (shepherd-provide '())) ; xawaken-session
   (define* (get-home-services config)
@@ -1635,7 +1636,8 @@
           (provision '(imapcacheproxy))
           (auto-start? #f)
           (start #~(make-forkexec-constructor (list #$cmd "server" "run"
-                                                    "--database-path" #$database-path)
+                                                    "--database-path" #$database-path
+                                                    "--storage-path" #$storage-path)
                                               #:create-session? #f
                                               #:log-file #$(log-file "imapcacheproxy")))
           (stop  #~(make-kill-destructor))
@@ -1649,11 +1651,13 @@
    (home-services-getter get-home-services)))
 
 
-(define* (feature-hdmaster-service #:key
-                                         (rust-hdmaster rust-hdmaster)
-                                         (database-path (string-append (getenv "HOME") "/.cache/hdmaster/"))
-                                         (shepherd-requirement '()) ;xawaken-session-down
-                                         (shepherd-provide '())) ; xawaken-session
+(define* (feature-hdmaster-fuse-service #:key
+                                        (rust-hdmaster rust-hdmaster)
+                                        (backing "cryfs")
+                                        (source "/tmp/vault")
+                                        (mountpoint "/tmp/cryfs-mnt")
+                                        (shepherd-requirement '()) ;xawaken-session-down
+                                        (shepherd-provide '())) ; xawaken-session
   (define* (get-home-services config)
     (list
      (simple-service
@@ -1661,25 +1665,27 @@
       home-profile-service-type
       (list rust-hdmaster))
      (simple-service
-      'hdmaster
+      'hdmaster-fuse
       home-shepherd-service-type
       (list
-       (let ((cmd (file-append rust-hdmaster "/bin/hdmaster"))
+       (let ((cmd (file-append rust-hdmaster "/bin/hdmaster-fuse"))
              (database-path database-path))
          (shepherd-service
-          (provision '(hdmaster))
+          (provision '(hdmaster-fuse))
           (auto-start? #f)
-          (start #~(make-forkexec-constructor (list #$cmd "fuse" "run" ;--backing cryfs --source "/tmp/vault"  --mountpoint "/tmp/cryfs-mnt"
-                                                    "--database-path" #$database-path)
+          (start #~(make-forkexec-constructor (list #$cmd "fuse"
+                                                    "--backing" #$backing
+                                                    "--source" #$source
+                                                    "--mountpoint" #$mountpoint)
                                               #:create-session? #f
-                                              #:log-file #$(log-file "hdmaster")))
+                                              #:log-file #$(log-file "hdmaster-fuse")))
           (stop  #~(make-kill-destructor))
           (respawn? #f)
           (respawn-delay 600)
           (respawn-limit 1)
           (requirement (append shepherd-requirement))))))))
   (feature
-   (values `((shepherd-hdmaster shepherd-provide)))
+   (values `((shepherd-hdmaster-fuse shepherd-provide)))
    (name 'rclone-gdfs-service)
    (home-services-getter get-home-services)))
 
