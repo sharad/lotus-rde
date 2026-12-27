@@ -774,11 +774,13 @@ fi
         (feature-deskflow-service)
         (feature-xscreenshot-service)
         (feature-rclone-gdfs-service
-         #:rclone-gdfs-remote "sh4r4d-UNANNEX-TMP-Volatile"
-         #:rclone-mount-point (string-append (getenv "HOME") "/.local/run/mp/net/google/drive/" "sh4r4d/UNANNEX/TMPVolatile")
+         #:gdfs-remote "sh4r4d-UNANNEX-TMP-Volatile"
+         #:mountpoint (string-append (getenv "HOME") "/.local/run/mp/net/google/drive/" "sh4r4d/UNANNEX/TMPVolatile")
          #:secret-key-value '("rclone-config" "rclone-config"))
         ;; (feature-ai-agent)
         (feature-imapcacheproxy-service)
-        ;; (feature-hdmaster-service)
+        (feature-hdmaster-service
+         #:source (string-append (getenv "HOME") "/.local/run/source/hdmaster/")
+         #:mountpoint (string-append (getenv "HOME") "/.local/run/mp/hdmaster/"))
         (feature-lotus-music)))
 

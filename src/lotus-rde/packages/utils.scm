@@ -1764,6 +1764,33 @@ unavailable."
      "Modular Rust IMAP Cache proxy.")
     (license license:gpl3+)))
 
+
+(define-public rust-cryfs-source
+  (package
+    (name "rust-cryfs-source")
+    (version "2.0.0-alpha3-e2da97b")
+    (source
+     (origin
+       (method git-fetch)
+       (uri
+        (git-reference
+         (url "https://github.com/cryfs/cryfs")
+         (commit "e2da97b1d6e33eefeec7f52bc8859c3ddc60e85d")))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32
+         "06v0xw0xsa8k6f68xrm5fmqx17addsm4gynr85r2v9rxwahfp77h"))))
+    (build-system copy-build-system)
+    (arguments
+     (list
+      #:install-plan
+      #~'(("." "."))))
+    (home-page "https://github.com/cryfs/cryfs")
+    (synopsis "Source tree for the CryFS Rust crates")
+    (description
+     "Pinned source tree containing the Rust crates used by CryFS.")
+    (license license:lgpl3+)))
+
 (define-public rust-hdmaster
   (package
     (name "rust-hdmaster")
@@ -1778,18 +1805,103 @@ unavailable."
        (sha256
         (base32 "0ml7yrdx6fds7kfjwnpzaipms5c98jlsn6l14nwi58z3lj7ikwma"))))
     (build-system cargo-build-system)
-    (inputs (append (lotus-cargo-inputs 'rust-hdmaster)
-                    (list python-3)))
+    (arguments
+     (list
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'use-guix-cryfs
+            (lambda* (#:key inputs #:allow-other-keys)
+              (let* ((cryfs (assoc-ref inputs "rust-cryfs-source"))
+                     (cryfs-version "2.0.0-alpha3")
+                     (crate-path
+                      (lambda (name)
+                        (string-append cryfs "/crates/" name))))
+                (unless cryfs
+                  (error "rust-cryfs-source input not found"))
 
+                ;; Validate CryFS crate directories before modifying Cargo.toml.
+                (for-each
+                 (lambda (crate)
+                   (unless (file-exists?
+                            (string-append (crate-path crate) "/Cargo.toml"))
+                     (error "CryFS crate Cargo.toml not found:" crate)))
+                 '("blockstore"
+                   "blobstore"
+                   "cli-utils"
+                   "cryfs-config"
+                   "crypto"
+                   "cryfs-filesystem"
+                   "rustfs"
+                   "utils"
+                   "cryfs-version"))
+
+                (substitute* "Cargo.toml"
+                  (("cryfs-blockstore = .*")
+                   (format #f "cryfs-blockstore = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "blockstore")))
+
+                  (("cryfs-blobstore = .*")
+                   (format #f "cryfs-blobstore = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "blobstore")))
+
+                  (("cryfs-cli-utils = .*")
+                   (format #f "cryfs-cli-utils = { version = ~s, path = ~s, default-features = false }\n"
+                           cryfs-version
+                           (crate-path "cli-utils")))
+
+                  (("cryfs-config = .*")
+                   (format #f "cryfs-config = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "cryfs-config")))
+
+                  (("cryfs-crypto = .*")
+                   (format #f "cryfs-crypto = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "crypto")))
+
+                  (("cryfs-filesystem = .*")
+                   (format #f "cryfs-filesystem = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "cryfs-filesystem")))
+
+                  (("cryfs-rustfs = .*")
+                   (format #f "cryfs-rustfs = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "rustfs")))
+
+                  (("cryfs-utils = .*")
+                   (format #f "cryfs-utils = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "utils")))
+
+                  (("cryfs-version = .*")
+                   (format #f "cryfs-version = { version = ~s, path = ~s }\n"
+                           cryfs-version
+                           (crate-path "cryfs-version"))))
+
+
+                (system* "cat" "Cargo.toml")))))))
+    (inputs
+     (append
+      (lotus-cargo-inputs 'rust-hdmaster)
+      (lotus-cargo-inputs 'rust-cryfs-source)
+      (list libsodium
+            perl
+            python-3
+            rust-cryfs-source)))
+    (native-inputs
+     (list pkg-config))
     (home-page "https://github.com/sharad/rust-hdmaster")
     (synopsis "Small Rust Hdmaster.")
     (description
      "Modular Rust Hdmaster.")
     (license license:gpl3+)))
 
-(define-public rust-mpd
+(define-public rust-mpd-source
   (package
-    (name "rust-mpd")
+    (name "rust-mpd-source")
     (version "0.1.0-218e1af")
     (source
      (origin
@@ -1877,9 +1989,9 @@ unavailable."
           ;; the Guix-provided source tree.
           (add-before 'build 'use-guix-mpd
             (lambda* (#:key inputs #:allow-other-keys)
-              (let ((mpd (assoc-ref inputs "rust-mpd")))
+              (let ((mpd (assoc-ref inputs "rust-mpd-source")))
                 (unless mpd
-                  (error "rust-mpd input not found"))
+                  (error "rust-mpd-source input not found"))
                 (format #t "CWD ~a~%" (getcwd))
                 (substitute* "../source/Cargo.toml"
                   (("mpd = \\{[^\\n]*git = \"https://github\\.com/htkhiem/rust-mpd\\.git\"[^\\n]*\\}")
@@ -1909,7 +2021,7 @@ unavailable."
             pango
             pipewire
             sqlite
-            rust-mpd)
+            rust-mpd-source)
       (lotus-cargo-inputs 'euphonica)
       (lotus-cargo-inputs 'rust-mpd)))
 

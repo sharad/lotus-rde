@@ -1316,10 +1316,10 @@
                                       (rclone rclone)
                                       (libsecret libsecret)
                                       (secret-key-value '("key" "value"))
-                                      (rclone-gdfs-remote "gdrive")
-                                      (rclone-mount-point (string-append (getenv "HOME") "/gdrive"))
-                                      (rclone-cache-dir   (string-append (getenv "HOME") "/.cache/rclone"))
-                                      (rclone-gdfs-opts '("--vfs-cache-mode" "full"
+                                      (gdfs-remote "gdrive")
+                                      (mountpoint (string-append (getenv "HOME") "/gdrive"))
+                                      (cachedir   (string-append (getenv "HOME") "/.cache/rclone"))
+                                      (moiunt-opts '("--vfs-cache-mode" "full"
                                                           "--dir-cache-time" "72h"))
                                       (shepherd-requirement '()) ;xawaken-session-down
                                       (shepherd-provide '())) ; xawaken-session
@@ -1334,20 +1334,18 @@
       home-shepherd-service-type
       (list
        (let ((cmd (file-append rclone "/bin/rclone"))
-             (remote rclone-gdfs-remote)
-             (mount-point rclone-mount-point)
-             (cache-dir rclone-cache-dir)
-             (mount-opts rclone-gdfs-opts))
+             (remote     gdfs-remote)
+             (mount-opts mount-opts))
          (shepherd-service
           (provision '(rclone-gdfs))
           (auto-start? #f)
           (start #~(lambda ( . args)
                        ;; Create mount point directory if it doesn't exist
-                       (unless (file-is-directory? #$mount-point)
-                         (if (file-exists? #$mount-point)
+                       (unless (file-is-directory? #$mountpoint)
+                         (if (file-exists? #$mountpoint)
                              (error "Mount point exists but is not a directory:"
-                                    #$mount-point)
-                             (mkdir-p #$mount-point)))
+                                    #$mountpoint)
+                             (mkdir-p #$mountpoint)))
                        (let* ((rclone-config
                                (canonicalize-path
                                 (string-append (getenv "HOME")
@@ -1361,8 +1359,8 @@
                                 (environ)))
                               (constructor (make-forkexec-constructor (list #$cmd "mount"
                                                                             (string-append #$remote ":")
-                                                                            #$mount-point
-                                                                            "--cache-dir" #$cache-dir
+                                                                            #$mountpoint
+                                                                            "--cachedir" #$cachedir
                                                                             #$@mount-opts)
                                                                             #:create-session? #f
                                                                             #:environment-variables environment
@@ -1618,8 +1616,7 @@
                                          (rust-imapcacheproxy rust-imapcacheproxy)
                                          (user "alice")
                                          (password "alice")
-                                         (database-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/imapcacheproxy.db"))
-                                         (storage-path (string-append (getenv "HOME") "/.cache/imapcacheproxy/messages"))
+                                         (datadir (string-append (getenv "HOME") "/.cache/imapcacheproxy"))
                                          (shepherd-requirement '()) ;xawaken-session-down
                                          (shepherd-provide '())) ; xawaken-session
   (define* (get-home-services config)
@@ -1642,12 +1639,11 @@
                             (string-append "IMAPCACHEPROXY_LOCAL_USER=" #$user)
                             (string-append "IMAPCACHEPROXY_LOCAL_PASSWORD=" #$password))
                            (environ))))
-                    (make-forkexec-constructor (list #$cmd "server" "run"
-                                                    "--database-path" #$database-path
-                                                    "--storage-path" #$storage-path)
-                                              #:create-session? #f
-                                              #:environment-variables environment
-                                              #:log-file #$(log-file "imapcacheproxy"))))
+                     (make-forkexec-constructor (list #$cmd "server" "run"
+                                                      "--data" #$datadir)
+                                                #:create-session? #f
+                                                #:environment-variables environment
+                                                #:log-file #$(log-file "imapcacheproxy"))))
           (stop  #~(make-kill-destructor))
           (respawn? #f)
           (respawn-delay 600)
@@ -1655,15 +1651,15 @@
           (requirement (append shepherd-requirement))))))))
   (feature
    (values `((shepherd-imapcacheproxy shepherd-provide)))
-   (name 'rclone-gdfs-service)
+   (name 'imapcacheproxy-service)
    (home-services-getter get-home-services)))
 
 
 (define* (feature-hdmaster-fuse-service #:key
                                         (rust-hdmaster rust-hdmaster)
                                         (backing "cryfs")
-                                        (source "/tmp/vault")
-                                        (mountpoint "/tmp/cryfs-mnt")
+                                        (source     (string-append (getenv "HOME") "/hdmaster-crypt"))
+                                        (mountpoint (string-append (getenv "HOME") "/hdmaster"))
                                         (shepherd-requirement '()) ;xawaken-session-down
                                         (shepherd-provide '())) ; xawaken-session
   (define* (get-home-services config)
@@ -1694,7 +1690,7 @@
           (requirement (append shepherd-requirement))))))))
   (feature
    (values `((shepherd-hdmaster-fuse shepherd-provide)))
-   (name 'rclone-gdfs-service)
+   (name 'hdmaster-fuse-service)
    (home-services-getter get-home-services)))
 
 
