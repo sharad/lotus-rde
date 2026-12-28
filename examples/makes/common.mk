@@ -65,7 +65,7 @@ $(ARGS):
 	@:
 endif
 
-ifneq ($(filter target/install-image rde/pkg/build rde/pkg/install rde/pkg/search,$(FIRST_GOAL)),)
+ifneq ($(filter target/install-image rde/pkg/build rde/pkg/buildK rde/pkg/install rde/pkg/search,$(FIRST_GOAL)),)
 ARGS := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
 $(ARGS):
 	@:
@@ -340,6 +340,10 @@ endif
 rde/pkg/build:
 	RDE_PROFILE_MODE=build ${GUIX} build $(GUIX_PKG_BUILD_FLAGS) $(ARGS)
 
+rde/pkg/buildK:
+	RDE_PROFILE_MODE=build ${GUIX} build -K $(GUIX_PKG_BUILD_FLAGS) $(ARGS)
+
+
 rde/pkg/install:
 	RDE_PROFILE_MODE=install ${GUIX} install $(GUIX_PKG_INSTALL_FLAGS) $(ARGS)
 
@@ -352,7 +356,7 @@ rde/repl:
 
 .PHONY: rde/profile/install/% rde/profile/upgrade/% rde/profile/clear/%
 .PHONY: rde/profile/pkg/install/% rde/profile/pkg/remove/%
-.PHONY: rde/pkg/build rde/pkg/install rde/pkg/search
+.PHONY: rde/pkg/build rde/pkg/buildK rde/pkg/install rde/pkg/search
 .PHONY: rde/pkg/repl
 
 
