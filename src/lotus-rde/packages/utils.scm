@@ -83,6 +83,7 @@
   #:use-module (gnu packages gnupg)
   #:use-module (gnu packages sdl)
   #:use-module (gnu packages graphics)
+  #:use-module (gnu packages freedesktop)
   #:use-module (gnu packages gstreamer)
   #:use-module (gnu packages cmake)
   #:use-module (gnu packages python)
@@ -1746,51 +1747,27 @@ unavailable."
              (commit version)))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "04l7k1sqkbf0sjy2h6c9y7cvn31i5pz19hwkip7dk00rpw3rvcal"))))
+        (base32 "1ddqmmk1ksa8p6428x0dqy3aas60bnh73bagq3b31wchikzyyprz"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
                     (list python-3
                           sqlite
                           libx11
-                          libxext
                           libxcursor
-                          libxcb
-                          libxdmcp
-                          libxrender
-                          libxau
-                          libx11
                           libxi
-                          libxfixes
+                          libxcb
                           libxkbcommon
-                          mesa
-                          xz
-                          bzip2
-                          libpciaccess
-                          libffi)))
+                          mesa wayland)))
     (native-inputs
-     (list nss-certs))
-    (propagated-inputs (list libx11
-                             libxext
-                             libxcursor
-                             libxcb
-                             libxdmcp
-                             libxrender
-                             libxau
-                             libx11
-                             libxi
-                             libxfixes
-                             libxkbcommon
-                             mesa
-                             xz
-                             bzip2
-                             libpciaccess
-                             libffi))
+     (list nss-certs
+           pkg-config))
     (arguments
      (list
       #:phases
       #~(modify-phases %standard-phases
           (add-before 'check 'short-tmpdir
             (lambda _
+              ;; (setenv "IMAPCACHEPROXY_GUI_SYSTEM_LIBS" "1")
               (setenv "TMPDIR" "/tmp"))))))
     (home-page "https://github.com/sharad/rust-imapcacheproxy")
     (synopsis "Small Rust IMAP Cache proxy.")
