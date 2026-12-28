@@ -1750,7 +1750,8 @@ unavailable."
         (base32 "1ddqmmk1ksa8p6428x0dqy3aas60bnh73bagq3b31wchikzyyprz"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
-                    (list python-3
+                    (list nss-certs
+                          python-3
                           sqlite
                           libx11
                           libxcursor
@@ -1765,9 +1766,10 @@ unavailable."
      (list
       #:phases
       #~(modify-phases %standard-phases
-          (add-before 'check 'short-tmpdir
+          (add-before 'check 'short-tmpdir-and-ssl-dir
             (lambda _
-              ;; (setenv "IMAPCACHEPROXY_GUI_SYSTEM_LIBS" "1")
+              (setenv "SSL_CERT_DIR"
+                      #$(file-append nss-certs "/etc/ssl/certs"))
               (setenv "TMPDIR" "/tmp"))))))
     (home-page "https://github.com/sharad/rust-imapcacheproxy")
     (synopsis "Small Rust IMAP Cache proxy.")
