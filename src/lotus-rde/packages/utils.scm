@@ -1769,6 +1769,22 @@ unavailable."
                           libffi)))
     (native-inputs
      (list nss-certs))
+    (propagated-inputs (list libx11
+                             libxext
+                             libxcursor
+                             libxcb
+                             libxdmcp
+                             libxrender
+                             libxau
+                             libx11
+                             libxi
+                             libxfixes
+                             libxkbcommon
+                             mesa
+                             xz
+                             bzip2
+                             libpciaccess
+                             libffi))
     (arguments
      (list
       #:phases
