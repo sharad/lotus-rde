@@ -1748,7 +1748,24 @@ unavailable."
         (base32 "04l7k1sqkbf0sjy2h6c9y7cvn31i5pz19hwkip7dk00rpw3rvcal"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
-                    (list python-3 sqlite)))
+                    (list python-3
+                          sqlite
+                          libx11
+                          libxext
+                          libxcursor
+                          libxcb
+                          libxdmcp
+                          libxrender
+                          libxau
+                          libx11
+                          libxi
+                          libxfixes
+                          libxkbcommon
+                          mesa
+                          xz
+                          bzip2
+                          libpciaccess
+                          libffi)))
     (native-inputs
      (list nss-certs))
     (arguments
