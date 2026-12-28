@@ -1672,7 +1672,7 @@
       'hdmaster-fuse
       home-shepherd-service-type
       (list
-       (let ((cmd (file-append rust-hdmaster "/bin/hdmaster-fuse")))
+       (let ((cmd (file-append rust-hdmaster "/bin/hdmaster")))
          (shepherd-service
           (provision '(hdmaster-fuse))
           (auto-start? #f)
