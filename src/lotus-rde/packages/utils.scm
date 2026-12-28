@@ -45,6 +45,7 @@
   #:use-module (gnu packages compression)
   #:use-module (gnu packages pkg-config)
   #:use-module (gnu packages dbm)
+  #:use-module (gnu packages gl)
   #:use-module (gnu packages onc-rpc)
   #:use-module (gnu packages cups)
   #:use-module (gnu packages perl)
