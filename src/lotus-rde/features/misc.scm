@@ -1693,6 +1693,45 @@
    (home-services-getter get-home-services)))
 
 
+;; (define* (feature-git-pull-services)
+;;   (define (get-home-services config)
+;;     (let ()
+;;       (list
+;;        (simple-service
+;;         'xlogin-services
+;;         home-shepherd-service-type
+;;         (list
+;;          ;; shepherd services
+;;          (shepherd-service
+;;            (provision '(xlogin))
+;;            (start #~(make-system-constructor "git pull"))
+;;            ;; #:stop     (make-kill-destructor)
+;;            (respawn? #f)
+;;            (auto-start? #f)
+;;            (one-shot? #t)
+;;            (requirement (get-active-requirements config xlogin-requirements)))
+;;          (shepherd-service
+;;            (provision '(wmlogin))
+;;            (start #~(make-system-constructor "echo started wmlogin-service"))
+;;             ;; #:stop     (make-kill-destructor)
+;;            (respawn? #f)
+;;            (auto-start? #f)
+;;            (one-shot? #t)
+;;            (requirement (get-active-requirements config wmlogin-requirements))))))))
+
+;;   (feature
+;;    (values `((shepherd-xawaken-session awaken-session)
+;;              (shepherd-xawaken-session-up awaken-session-up)
+;;              (shepherd-xawaken-session-down (awaken-session))
+;;              (shepherd-xdelayed-login-session xdelayed-login-session)
+;;              (shepherd-xdelayed-login-session-up xdelayed-login-session-up)
+;;              (shepherd-xdelayed-login-session-down (delayed-login-session))
+;;              (shepherd-xlogin xlogin)
+;;              (shepherd-wmlogin wmlogin)))
+;;    (name 'lotus-x-group-services)
+;;    (home-services-getter get-home-services)))
+
+
 ;; (define* (feature-ai-agent #:key
 ;;                            (node-openclaw node-openclaw-fixed))
 ;;   (define (get-home-services config)
