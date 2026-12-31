@@ -1747,7 +1747,7 @@ unavailable."
              (commit version)))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "0wba4p017m1nm01baaf93x25i1kdy22pa75jlslmw5q3rbvjbrxz"))))
+        (base32 "02pxv5327b76jixs3zqvsfi58sc880mw0iy2l1n842b53l4i2v6l"))))
     (build-system cargo-build-system)
     (inputs (append (lotus-cargo-inputs 'rust-imapcacheproxy)
                     (list nss-certs
